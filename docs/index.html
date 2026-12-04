@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FireDNS — Change DNS on Fire TV in one click (free, open source)</title>
+<meta name="description" content="Change the DNS on your Fire TV Stick without forgetting your Wi-Fi. FireDNS switches between Cloudflare, Google, AdGuard DNS, Quad9, NextDNS or Pi-hole in one click, with encrypted DNS-over-HTTPS. Free, open source, no ads.">
+<link rel="canonical" href="https://downlevel.github.io/firedns/">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<meta name="theme-color" content="#121315">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="FireDNS">
+<meta property="og:title" content="FireDNS — Change DNS on Fire TV in one click">
+<meta property="og:description" content="Switch DNS on your Fire TV without forgetting your Wi-Fi. Encrypted DNS, ad and tracker blocking, NextDNS and Pi-hole support. Free and open source.">
+<meta property="og:url" content="https://downlevel.github.io/firedns/">
+<meta property="og:image" content="https://downlevel.github.io/firedns/og.png">
+<meta property="og:image:width" content="640">
+<meta property="og:image:height" content="360">
+<meta name="twitter:card" content="summary_large_image">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "FireDNS",
+  "description": "Switch DNS on your Fire TV in one click, with encrypted DNS-over-HTTPS and no need to reconfigure your Wi-Fi.",
+  "applicationCategory": "UtilitiesApplication",
+  "operatingSystem": "Fire OS 7+, Android TV 9+",
+  "url": "https://downlevel.github.io/firedns/",
+  "downloadUrl": "https://github.com/downlevel/firedns/releases/latest/download/firedns.apk",
+  "license": "https://opensource.org/licenses/MIT",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+}
+</script>
+
+<style>
+  :root {
+    --bg: #121315; --surface: #1E2024; --raised: #2A2D32;
+    --fire: #FF7A1A; --on-fire: #1A0E05; --amber: #FFB347;
+    --text: #F2F2F3; --muted: #A9ADB4; --dim: #6B6F76;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  a { color: var(--amber); }
+  a:hover { color: var(--fire); }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em;
+         background: var(--raised); padding: .1em .4em; border-radius: 6px; }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+  section { padding: 56px 0; }
+  h1, h2, h3 { line-height: 1.2; margin: 0 0 .5em; }
+  h2 { font-size: 1.8rem; }
+  h3 { font-size: 1.15rem; }
+  .muted { color: var(--muted); }
+
+  /* header */
+  header .wrap { display: flex; align-items: center; justify-content: space-between; padding-top: 20px; padding-bottom: 20px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.25rem; color: var(--text); text-decoration: none; }
+  .brand img { width: 34px; height: 34px; }
+  .brand span { color: var(--fire); }
+  nav a { color: var(--muted); text-decoration: none; margin-left: 20px; font-size: .95rem; }
+  nav a:hover { color: var(--text); }
+  @media (max-width: 640px) { nav a:not(.gh) { display: none; } }
+
+  /* hero */
+  .hero { padding-top: 40px; display: grid; grid-template-columns: 1.05fr 1fr; gap: 40px; align-items: center; }
+  .hero h1 { font-size: clamp(2rem, 4.5vw, 3rem); }
+  .hero h1 em { font-style: normal; color: var(--fire); }
+  .hero p.lead { font-size: 1.15rem; color: var(--muted); margin: 0 0 28px; }
+  .hero img { width: 100%; border-radius: var(--radius); border: 1px solid var(--raised); box-shadow: 0 20px 60px rgba(0,0,0,.5); }
+  @media (max-width: 860px) { .hero { grid-template-columns: 1fr; } }
+
+  .code-box { display: inline-flex; flex-direction: column; background: var(--surface); border: 1px solid var(--raised);
+              border-radius: var(--radius); padding: 14px 22px; margin-bottom: 18px; }
+  .code-box small { color: var(--muted); font-size: .85rem; }
+  .code-box strong { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 2.2rem; letter-spacing: .08em; color: var(--fire); }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; }
+  .btn { display: inline-block; padding: 12px 22px; border-radius: 999px; font-weight: 600; text-decoration: none; }
+  .btn-primary { background: var(--fire); color: var(--on-fire); }
+  .btn-primary:hover { background: var(--amber); color: var(--on-fire); }
+  .btn-secondary { border: 1px solid var(--dim); color: var(--text); }
+  .btn-secondary:hover { border-color: var(--text); color: var(--text); }
+  .tagline { margin-top: 18px; font-size: .9rem; color: var(--dim); }
+
+  /* problem/solution */
+  .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .card { background: var(--surface); border-radius: var(--radius); padding: 24px; }
+  .card ol, .card ul { margin: 0; padding-left: 1.2em; }
+  .card.good { border: 1px solid var(--fire); }
+  @media (max-width: 760px) { .compare { grid-template-columns: 1fr; } }
+
+  /* features */
+  .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .features .card p { margin: 0; color: var(--muted); }
+  @media (max-width: 860px) { .features { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 560px) { .features { grid-template-columns: 1fr; } }
+
+  /* screenshots */
+  .shots { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .shots figure { margin: 0; }
+  .shots img { width: 100%; border-radius: var(--radius); border: 1px solid var(--raised); }
+  .shots figcaption { color: var(--muted); font-size: .9rem; margin-top: 6px; }
+  @media (max-width: 760px) { .shots { grid-template-columns: 1fr; } }
+
+  /* install */
+  .steps { counter-reset: step; list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; }
+  .steps li { counter-increment: step; background: var(--surface); border-radius: var(--radius); padding: 18px 20px 18px 64px; position: relative; }
+  .steps li::before { content: counter(step); position: absolute; left: 20px; top: 16px; width: 30px; height: 30px; border-radius: 50%;
+                      background: var(--fire); color: var(--on-fire); font-weight: 700; display: grid; place-items: center; }
+  pre { background: var(--surface); border-radius: var(--radius); padding: 16px 20px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+
+  /* faq */
+  details { background: var(--surface); border-radius: var(--radius); padding: 16px 20px; margin-bottom: 12px; }
+  summary { cursor: pointer; font-weight: 600; }
+  details[open] summary { margin-bottom: 8px; color: var(--amber); }
+  details p, details ul { margin: 8px 0 0; color: var(--muted); }
+
+  footer { border-top: 1px solid var(--raised); padding: 32px 0 48px; color: var(--dim); font-size: .9rem; }
+  footer p { margin: 4px 0; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <a class="brand" href="#"><img src="icon.png" alt="" width="34" height="34">Fire<span>DNS</span></a>
+    <nav>
+      <a href="#features">Features</a>
+      <a href="#install">Install</a>
+      <a href="#faq">FAQ</a>
+      <a class="gh" href="https://github.com/downlevel/firedns">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap hero">
+    <div>
+      <h1>Change DNS on your Fire TV <em>in one click</em></h1>
+      <p class="lead">No more forgetting your Wi-Fi and typing a static IP with the remote. FireDNS switches your Fire TV to Cloudflare, Google, AdGuard DNS, Quad9, NextDNS or your Pi-hole, with encrypted DNS.</p>
+      <div class="code-box">
+        <small>Downloader code</small>
+        <strong>8088747</strong>
+      </div>
+      <div class="actions">
+        <a class="btn btn-primary" href="https://github.com/downlevel/firedns/releases/latest/download/firedns.apk">Download APK</a>
+        <a class="btn btn-secondary" href="https://github.com/downlevel/firedns">Source on GitHub</a>
+      </div>
+      <p class="tagline">Free · Open source (MIT) · No accounts, no ads, no tracking</p>
+    </div>
+    <img src="screenshots/home.png" alt="FireDNS home screen on a Fire TV: power button, active Cloudflare profile and DNS profile cards" width="1920" height="1080">
+  </div>
+
+  <section>
+    <div class="wrap">
+      <h2>Why FireDNS?</h2>
+      <p class="muted">Fire TV has no DNS setting. The only built-in way to change it is to give your connection a static IP.</p>
+      <div class="compare">
+        <div class="card">
+          <h3>The manual way</h3>
+          <ol>
+            <li>Forget your Wi-Fi network</li>
+            <li>Reconnect and re-enter the password with the remote</li>
+            <li>Type IP address, gateway, prefix and DNS by hand</li>
+            <li>Do it all again every time you want to switch</li>
+          </ol>
+        </div>
+        <div class="card good">
+          <h3>With FireDNS</h3>
+          <ul>
+            <li>Pick a DNS provider and press OK</li>
+            <li>Encrypted DNS-over-HTTPS, not plain DNS</li>
+            <li>Falls back to your network DNS if the provider stops answering</li>
+            <li>Starts on boot and follows Wi-Fi / Ethernet changes</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="features">
+    <div class="wrap">
+      <h2>What you get</h2>
+      <div class="features">
+        <div class="card"><h3>Block ads and trackers</h3><p>Use AdGuard DNS to block many ads and trackers in apps and websites.</p></div>
+        <div class="card"><h3>Malware protection</h3><p>Quad9 blocks known malicious domains before your TV connects to them.</p></div>
+        <div class="card"><h3>Private, encrypted lookups</h3><p>All built-in providers use DNS-over-HTTPS, so your ISP cannot read or tamper with your DNS queries.</p></div>
+        <div class="card"><h3>Your own DNS</h3><p>Add NextDNS, a Pi-hole or your router by IP address or DoH URL, with your own blocklists.</p></div>
+        <div class="card"><h3>Made for the remote</h3><p>Big buttons and D-pad navigation, in English and Italian.</p></div>
+        <div class="card"><h3>Only DNS, nothing else</h3><p>A local VPN captures DNS queries only. Streams and downloads go straight to your network.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>Screenshots</h2>
+      <div class="shots">
+        <figure>
+          <img src="screenshots/onboarding.png" alt="FireDNS first launch screen explaining the local VPN" width="1920" height="1080" loading="lazy">
+          <figcaption>First launch: what the app does and why it needs VPN permission.</figcaption>
+        </figure>
+        <figure>
+          <img src="screenshots/settings.png" alt="FireDNS settings: start on boot, automatic fallback, about" width="1920" height="1080" loading="lazy">
+          <figcaption>Settings: start on boot and automatic fallback.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section id="install">
+    <div class="wrap">
+      <h2>Install on Fire TV</h2>
+      <p class="muted">Works on Fire TV devices running <strong>Fire OS 7 or later</strong>: Fire TV Stick 4K Max, 4K, 4K Plus, HD (2024), Fire TV Cube and TVs with Fire TV built in. Not available for Vega OS devices (Fire TV Stick 4K Select, Fire TV Stick HD 2nd gen), which cannot install Android apps.</p>
+      <ol class="steps">
+        <li>Install <strong>Downloader</strong> from the Appstore on your Fire TV.</li>
+        <li>Go to <em>Settings → My Fire TV → Developer options → Install unknown apps</em> and turn it <strong>on for Downloader</strong>. No <em>Developer options</em>? Open <em>Settings → My Fire TV → About</em> and click the device name 7 times.</li>
+        <li>Open Downloader and enter the code <code>8088747</code>, or the full URL:<br><code>https://github.com/downlevel/firedns/releases/latest/download/firedns.apk</code></li>
+        <li>Open <strong>FireDNS</strong> from <em>Your Apps</em>, press <strong>Continue</strong> and accept the VPN permission. Done.</li>
+      </ol>
+      <h3 style="margin-top:32px">With adb</h3>
+      <p class="muted">From a computer on the same network, with <em>ADB debugging</em> turned on in Developer options:</p>
+      <pre><code>adb connect &lt;FIRE_TV_IP&gt;:5555
+adb install -r firedns.apk</code></pre>
+      <p class="muted">On Google TV / Android TV (Android 9+) it should work as a standard Android TV app, but it has not been tested yet. If you try it, <a href="https://github.com/downlevel/firedns/issues/2">let us know</a>.</p>
+    </div>
+  </section>
+
+  <section id="faq">
+    <div class="wrap">
+      <h2>FAQ</h2>
+
+      <details>
+        <summary>What do I gain by changing DNS on my Fire TV?</summary>
+        <p>DNS is how your Fire TV finds the address of a service, and by default it uses your internet provider's. With FireDNS you get encrypted lookups, ad and tracker blocking in many apps and websites (AdGuard DNS), malware protection (Quad9) and sometimes faster loading, if your provider's DNS is slow.</p>
+      </details>
+
+      <details>
+        <summary>Why does it need VPN permission?</summary>
+        <p>Android does not let apps change the Wi-Fi DNS since Android 10. A local VPN is the only way for an app to redirect DNS without root or ADB. FireDNS routes only DNS addresses into it: your streams and downloads never pass through the app, and nothing is sent to a VPN server.</p>
+      </details>
+
+      <details>
+        <summary>Does it block ads on YouTube, Prime Video or Hotstar?</summary>
+        <p>No. Those apps serve ads from the same servers as the video, so no DNS-based blocker (FireDNS, Pi-hole, AdGuard DNS…) can block them without breaking playback. With AdGuard DNS, FireDNS blocks a lot of ads and trackers in other apps and on websites.</p>
+      </details>
+
+      <details>
+        <summary>Does it need to stay running?</summary>
+        <p>Yes: if you force close it, the Fire TV goes back to your network DNS. You don't have to keep the app open, though. It runs as a lightweight background service and starts on boot, so you set it once and forget about it.</p>
+      </details>
+
+      <details>
+        <summary>Can I use NextDNS or my Pi-hole?</summary>
+        <p>Yes. Press <em>Add DNS</em> and enter:</p>
+        <ul>
+          <li>NextDNS: <code>https://dns.nextdns.io/&lt;your configuration ID&gt;</code> (encrypted, uses your NextDNS blocklists)</li>
+          <li>Pi-hole or your router: its IP address, e.g. <code>192.168.1.2</code></li>
+        </ul>
+      </details>
+
+      <details>
+        <summary>Does it help with streaming or ISP throttling?</summary>
+        <p>It does not touch the video traffic, so it won't improve quality by itself. It can help if your ISP interferes at the DNS level or its DNS sends you to a poor streaming server. It won't help if the ISP slows down the traffic itself.</p>
+      </details>
+
+      <details>
+        <summary>Can I use it together with another VPN?</summary>
+        <p>No. Android allows one VPN at a time. If you turn on another VPN, FireDNS stops and tells you.</p>
+      </details>
+
+      <details>
+        <summary>Is my data sent anywhere?</summary>
+        <p>Only your DNS queries, to the provider you selected (or to your network DNS during a fallback), plus a daily update check that downloads a small file from GitHub with no identifiers. There is no backend, analytics or crash reporting. You can turn the update check off in Settings.</p>
+      </details>
+
+      <details>
+        <summary>How do I update the app?</summary>
+        <p>From version 1.1, FireDNS checks for new versions once a day and shows a notification and a banner. Press <strong>Update now</strong> and confirm on the install screen; your settings are kept. On version 1.0, update once by hand: open Downloader, enter <code>8088747</code> again and install over the current app.</p>
+      </details>
+
+      <details>
+        <summary>Installation fails with "package damaged or incompatible"</summary>
+        <p>Check <em>Settings → My Fire TV → About → Fire TV OS</em>. FireDNS needs Fire OS 7 or later: on 6.x, look for a system update. Otherwise the download may be incomplete: delete the file in Downloader and download it again with the full URL.</p>
+      </details>
+
+      <p class="muted">More answers in the <a href="https://github.com/downlevel/firedns#faq">full FAQ on GitHub</a>. Found a bug or have an idea? <a href="https://github.com/downlevel/firedns/issues">Open an issue</a>.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>FireDNS is free and open source under the <a href="https://github.com/downlevel/firedns/blob/main/LICENSE">MIT license</a>. It is meant for privacy, ad/malware blocking and speed: use it in compliance with the laws of your country.</p>
+    <p>FireDNS is an independent project, not affiliated with or endorsed by Amazon. Fire TV is a trademark of Amazon.com, Inc. or its affiliates.</p>
+  </div>
+</footer>
+
+</body>
+</html>
