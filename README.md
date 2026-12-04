@@ -2,6 +2,8 @@
 
 **Switch DNS on your Fire TV in one click — no need to forget and reconfigure your Wi-Fi.**
 
+🌐 **Website:** [downlevel.github.io/firedns](https://downlevel.github.io/firedns/)
+
 FireDNS runs a small **local VPN** that captures only DNS queries and sends them to the provider you pick. Everything else goes straight to your network, untouched.
 
 - **One-click switch** between Cloudflare, Google, AdGuard DNS and Quad9
