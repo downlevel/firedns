@@ -69,7 +69,7 @@ DNS is how your Fire TV finds the address of a service, and by default it uses y
 The DNS can be the same, but on Fire TV the manual way means forgetting your Wi-Fi, re-entering the password and typing a static IP, gateway and DNS with the remote, every time you want to switch. FireDNS does it in one click and adds encrypted DNS (DoH) and automatic fallback.
 
 **Why does it need VPN permission?**
-Android does not let apps change the Wi-Fi DNS since Android 10. A local VPN is the only way to redirect DNS without root. FireDNS routes only DNS addresses into it: your streams and downloads never pass through the app.
+Android does not let apps change the Wi-Fi DNS since Android 10. A local VPN is the only way for an app to redirect DNS without root or ADB. FireDNS routes only DNS addresses into it: your streams and downloads never pass through the app.
 
 **Does it need to stay running? Can I force close it?**
 It needs to stay running: if you force close it, the Fire TV goes back to your network DNS. You don't have to keep the app open, though. It runs as a lightweight background service and starts on boot, so you set it once and forget about it.
