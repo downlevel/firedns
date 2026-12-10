@@ -1,4 +1,10 @@
-# FireDNS
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/logo-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/logo-light.svg">
+    <img src="docs/logo-light.svg" alt="FireDNS — one-click DNS for Fire TV" width="720">
+  </picture>
+</h1>
 
 **Switch DNS on your Fire TV in one click — no need to forget and reconfigure your Wi-Fi.**
 
