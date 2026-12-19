@@ -89,7 +89,10 @@
 - [ ] Verify on device: changing the list while streaming, reboot, uninstalling a chosen app
 - [x] Verify on device: D-pad focus and scrolling in the app list and in *Settings*, down to *About*
 - [x] Home: which apps use FireDNS, "Add DNS" as the first card; onboarding button no longer cut off in Italian (verified on device)
-- [ ] Website demo (`docs/index.html`): show the new Home layout
+- [x] Website demo (`docs/index.html`): show the new Home layout
+- [x] Release v1.2.0
+- [ ] Verify on device: update from v1.1.1 to v1.2.0 from inside the app
+- [ ] Announce v1.2 in the Reddit thread
 - [ ] Same checks on Fire OS 8 (app list visibility through `<queries>`)
 
 ## Milestone 7 — nice-to-have
