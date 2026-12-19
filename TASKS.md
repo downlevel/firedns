@@ -87,8 +87,9 @@
 - [x] *Apps using FireDNS* screen with D-pad app picker
 - [x] Verify on device (Fire TV Stick `AFTSS`, Fire OS 7.7.1.8, AdGuard DNS): the VPN covers the expected UIDs in all three modes, only the chosen app sends DNS into the tunnel with *Only…*, changes apply with the VPN on, quick changes restart the tunnel once
 - [ ] Verify on device: changing the list while streaming, reboot, uninstalling a chosen app
-- [x] Verify on device: D-pad focus and scrolling in the app list; *Settings* (now 5 rows) opens with the last row partly visible
-- [ ] Verify on device: scrolling *Settings* down to *About*
+- [x] Verify on device: D-pad focus and scrolling in the app list and in *Settings*, down to *About*
+- [x] Home: which apps use FireDNS, "Add DNS" as the first card; onboarding button no longer cut off in Italian (verified on device)
+- [ ] Website demo (`docs/index.html`): show the new Home layout
 - [ ] Same checks on Fire OS 8 (app list visibility through `<queries>`)
 
 ## Milestone 7 — nice-to-have

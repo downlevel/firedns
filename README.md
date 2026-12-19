@@ -27,7 +27,7 @@ FireDNS runs a small **local VPN** that captures only DNS queries and sends them
 
 | Home | Settings | First launch |
 |---|---|---|
-| ![Home: power button, active profile and DNS profiles](docs/screenshots/home.png) | ![Settings: start on boot, automatic fallback, about](docs/screenshots/settings.png) | ![Onboarding explaining the local VPN](docs/screenshots/onboarding.png) |
+| ![Home: power button, active profile, apps using FireDNS, Add DNS and DNS profiles](docs/screenshots/home.png) | ![Settings: start on boot, automatic fallback, apps using FireDNS, updates, about](docs/screenshots/settings.png) | ![Onboarding explaining the local VPN](docs/screenshots/onboarding.png) |
 
 ## Supported devices
 
