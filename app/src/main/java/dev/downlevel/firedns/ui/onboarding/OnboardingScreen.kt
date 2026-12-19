@@ -38,24 +38,27 @@ import dev.downlevel.firedns.ui.theme.FireDnsColors
 fun OnboardingScreen(onContinue: () -> Unit, modifier: Modifier = Modifier) {
     val continueFocus = remember { FocusRequester() }
     Box(modifier.fillMaxSize().screenPadding(), contentAlignment = Alignment.Center) {
-        Column(Modifier.widthIn(max = 620.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Image(
-                painterResource(R.drawable.ic_launcher),
-                contentDescription = null,
-                modifier = Modifier.size(88.dp).clip(RoundedCornerShape(20.dp))
-            )
-            Spacer(Modifier.height(20.dp))
-            Text(
-                stringResource(R.string.onboarding_title),
-                style = MaterialTheme.typography.displaySmall,
-                textAlign = TextAlign.Center
-            )
-            Spacer(Modifier.height(20.dp))
-            listOf(
-                R.string.onboarding_point_what,
-                R.string.onboarding_point_vpn,
-                R.string.onboarding_point_privacy
-            ).forEach { OnboardingPoint(stringResource(it)) }
+        Column(Modifier.widthIn(max = 760.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            // Weighted, so the button is measured first: long translations can never cut it.
+            Column(Modifier.weight(1f, fill = false), horizontalAlignment = Alignment.CenterHorizontally) {
+                Image(
+                    painterResource(R.drawable.ic_launcher),
+                    contentDescription = null,
+                    modifier = Modifier.size(88.dp).clip(RoundedCornerShape(20.dp))
+                )
+                Spacer(Modifier.height(20.dp))
+                Text(
+                    stringResource(R.string.onboarding_title),
+                    style = MaterialTheme.typography.displaySmall,
+                    textAlign = TextAlign.Center
+                )
+                Spacer(Modifier.height(20.dp))
+                listOf(
+                    R.string.onboarding_point_what,
+                    R.string.onboarding_point_vpn,
+                    R.string.onboarding_point_privacy
+                ).forEach { OnboardingPoint(stringResource(it)) }
+            }
             Spacer(Modifier.height(28.dp))
             FireButton(
                 stringResource(R.string.action_continue),
