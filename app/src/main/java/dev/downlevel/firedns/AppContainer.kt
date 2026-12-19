@@ -5,6 +5,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.core.DataStoreFactory
 import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import androidx.datastore.dataStoreFile
+import dev.downlevel.firedns.data.InstalledApps
 import dev.downlevel.firedns.data.ProfileRepository
 import dev.downlevel.firedns.data.Settings
 import dev.downlevel.firedns.data.SettingsRepository
@@ -34,6 +35,7 @@ class AppContainer(context: Context) {
 
     val settingsRepository = SettingsRepository(settingsStore)
     val profileRepository = ProfileRepository(settingsStore)
+    val installedApps = InstalledApps(context.applicationContext)
 
     val vpnStateStore = VpnStateStore()
     val vpnController: VpnController = AndroidVpnController(context.applicationContext, vpnStateStore)

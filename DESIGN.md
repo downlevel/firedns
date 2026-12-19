@@ -7,7 +7,8 @@ A "10-foot" TV interface driven by the Fire TV remote (D-pad, OK, Back, Home, Me
 - **Onboarding** — first launch only: explains what FireDNS does and why the VPN permission is needed, then opens the system prompt.
 - **Home** — current state, big ON/OFF button, row of profile cards (built-in + custom + "Add").
 - **Profile editor** — create/edit a custom profile (name + IP address or DoH URL).
-- **Settings** — start on boot, fallback, link to About.
+- **Settings** — start on boot, fallback, links to Apps and About.
+- **Apps** — which apps use FireDNS: all, all except some, only some.
 - **About** — version, repository URL, license, lawful-use disclaimer.
 
 ### Entry points
@@ -15,6 +16,7 @@ There is no side menu: the Home screen is the hub.
 - Gear icon (top right on Home) → Settings
 - "+ Add DNS" card → Profile editor (new)
 - Remote **Menu** key (☰) or long press on a custom card → context menu: Edit / Delete
+- Settings → "Apps using FireDNS" row → Apps
 - Settings → "About" row → About
 
 ### Sitemap
@@ -24,6 +26,7 @@ Onboarding (first launch only)
 Home
  ├── Profile editor (new / edit)
  └── Settings
+      ├── Apps using FireDNS
       └── About
 ```
 
@@ -73,6 +76,7 @@ Home
 - **AddProfileCard** — dashed card with "+"; in the empty state it also shows "NextDNS, Pi-hole…".
 - **ProtocolBadge** — "DoH" chip (soft orange) / "UDP" chip (gray).
 - **Banner** — warning/error variants with an optional action.
+- **Apps screen** — three mode options in a row, a one-line hint, then the app list (icon, name, switch), user apps first. A switch that is on always means "uses FireDNS", in both modes.
 - **SettingsRow / FireSwitch** — row with title, description and a switch or chevron.
 - **ProfileMenuDialog** — Edit / Delete, opened with the Menu key or a long press.
 - **ConfirmDialog** — TV dialog (delete profile), initial focus on "Cancel".

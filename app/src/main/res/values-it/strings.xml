@@ -49,6 +49,28 @@
     <string name="settings_autostart_desc">Riattiva FireDNS quando la Fire TV si riavvia</string>
     <string name="settings_fallback">Fallback automatico</string>
     <string name="settings_fallback_desc">Usa il DNS di rete se quello scelto non risponde</string>
+    <string name="settings_apps">App che usano FireDNS</string>
+    <string name="settings_apps_all">Tutte le app</string>
+    <plurals name="settings_apps_exclude">
+        <item quantity="one">Tutte le app tranne %1$d</item>
+        <item quantity="many">Tutte le app tranne %1$d</item>
+        <item quantity="other">Tutte le app tranne %1$d</item>
+    </plurals>
+    <plurals name="settings_apps_include">
+        <item quantity="one">Solo %1$d app</item>
+        <item quantity="many">Solo %1$d app</item>
+        <item quantity="other">Solo %1$d app</item>
+    </plurals>
+    <string name="apps_mode_all">Tutte le app</string>
+    <string name="apps_mode_exclude">Tutte tranne…</string>
+    <string name="apps_mode_include">Solo…</string>
+    <string name="apps_loading">Caricamento delle app…</string>
+    <string name="apps_hint_all">Tutte le app usano il DNS scelto in FireDNS.</string>
+    <string name="apps_hint_exclude">Disattiva le app che devono usare il DNS di rete. Se un\'app è già aperta, riavviala.</string>
+    <string name="apps_hint_include">Solo le app attivate usano FireDNS; le altre usano il DNS di rete. Se un\'app è già aperta, riavviala.</string>
+    <string name="apps_hint_include_empty">Attiva almeno un\'app. Fino ad allora tutte le app usano FireDNS.</string>
+    <string name="apps_section_user">Le tue app</string>
+    <string name="apps_section_system">App preinstallate</string>
     <string name="settings_updates">Controlla aggiornamenti</string>
     <string name="settings_updates_desc">Una volta al giorno verifica se c\'è una nuova versione. Non viene inviato nulla su di te.</string>
     <string name="settings_info">Info</string>

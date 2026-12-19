@@ -26,6 +26,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.tv.material3.MaterialTheme
 import dev.downlevel.firedns.AppContainer
 import dev.downlevel.firedns.BuildConfig
+import dev.downlevel.firedns.data.InstalledApp
 import dev.downlevel.firedns.ui.editor.EditorForm
 import dev.downlevel.firedns.ui.editor.EditorScreen
 import dev.downlevel.firedns.ui.home.HomeScreen
@@ -33,6 +34,7 @@ import dev.downlevel.firedns.ui.home.HomeViewModel
 import dev.downlevel.firedns.ui.navigation.Navigator
 import dev.downlevel.firedns.ui.navigation.Screen
 import dev.downlevel.firedns.ui.onboarding.OnboardingScreen
+import dev.downlevel.firedns.ui.settings.AppsScreen
 import dev.downlevel.firedns.ui.settings.InfoScreen
 import dev.downlevel.firedns.ui.settings.SettingsScreen
 import dev.downlevel.firedns.ui.update.InstallPermissionDialog
@@ -89,7 +91,12 @@ fun FireDnsRoot(container: AppContainer) {
             )
             Screen.Home -> HomeRoute(container, navigator, startVpn)
             is Screen.Editor -> EditorRoute(container, screen.profileId, onDone = navigator::pop)
-            Screen.Settings -> SettingsRoute(container, onOpenInfo = { navigator.push(Screen.Info) })
+            Screen.Settings -> SettingsRoute(
+                container,
+                onOpenApps = { navigator.push(Screen.Apps) },
+                onOpenInfo = { navigator.push(Screen.Info) }
+            )
+            Screen.Apps -> AppsRoute(container)
             Screen.Info -> InfoScreen(versionName = BuildConfig.VERSION_NAME)
             Screen.Update -> UpdateRoute(container, onLater = navigator::pop)
             Screen.WhatsNew -> WhatsNewScreen(
@@ -222,12 +229,14 @@ private fun EditorRoute(container: AppContainer, profileId: String?, onDone: () 
 }
 
 @Composable
-private fun SettingsRoute(container: AppContainer, onOpenInfo: () -> Unit) {
+private fun SettingsRoute(container: AppContainer, onOpenApps: () -> Unit, onOpenInfo: () -> Unit) {
     val settings by container.settingsRepository.settings.collectAsStateWithLifecycle(initialValue = null)
     val current = settings ?: return
     val repository = container.settingsRepository
+    val filter = current.appFilter()
     SettingsScreen(
         settings = current,
+        chosenApps = remember(filter) { filter.packages.count(container.installedApps::isInstalled) },
         onAutostartChange = { container.appScope.launch { repository.setAutostartOnBoot(it) } },
         onFallbackChange = { container.appScope.launch { repository.setFallbackEnabled(it) } },
         onCheckUpdatesChange = { enabled ->
@@ -236,6 +245,24 @@ private fun SettingsRoute(container: AppContainer, onOpenInfo: () -> Unit) {
                 container.updateManager.onCheckUpdatesChanged(enabled)
             }
         },
+        onOpenApps = onOpenApps,
         onOpenInfo = onOpenInfo
+    )
+}
+
+@Composable
+private fun AppsRoute(container: AppContainer) {
+    val settings by container.settingsRepository.settings.collectAsStateWithLifecycle(initialValue = null)
+    val apps by produceState<List<InstalledApp>?>(initialValue = null) { value = container.installedApps.load() }
+    val current = settings ?: return
+    val repository = container.settingsRepository
+    AppsScreen(
+        filter = current.appFilter(),
+        apps = apps,
+        loadIcon = container.installedApps::icon,
+        onModeChange = { container.appScope.launch { repository.setAppFilterMode(it) } },
+        onAppChange = { packageName, uses ->
+            container.appScope.launch { repository.setAppUsing(packageName, uses) }
+        }
     )
 }

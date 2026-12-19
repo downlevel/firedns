@@ -4,8 +4,10 @@ import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
+import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
 import android.net.ConnectivityManager
@@ -23,6 +25,8 @@ import android.util.Log
 import dev.downlevel.firedns.FireDnsApp
 import dev.downlevel.firedns.MainActivity
 import dev.downlevel.firedns.R
+import dev.downlevel.firedns.data.AppFilter
+import dev.downlevel.firedns.data.TunnelApps
 import dev.downlevel.firedns.dns.DnsCache
 import dev.downlevel.firedns.dns.DnsForwarder
 import dev.downlevel.firedns.dns.FallbackPolicy
@@ -44,10 +48,15 @@ import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -59,6 +68,8 @@ import kotlinx.coroutines.launch
  *
  * If the chosen DNS stops answering it switches to the network DNS ([FallbackPolicy]); when the
  * network changes it updates routes and fallback DNS without the user restarting the VPN.
+ *
+ * The user can limit the tunnel to some apps ([TunnelApps]); the others use the network DNS.
  */
 class DnsVpnService : VpnService() {
 
@@ -71,8 +82,12 @@ class DnsVpnService : VpnService() {
     private var readerJob: Job? = null
     private var forwarder: DnsForwarder? = null
     private var interceptedPublicDns: List<String> = emptyList()
+    private var tunnelApps: TunnelApps? = null
     private var networkCallback: ConnectivityManager.NetworkCallback? = null
     private val writeLock = Any()
+
+    /** Network changes, app changes and stop can overlap: only one at a time may replace the TUN. */
+    private val tunnelLock = Any()
 
     private val cache = DnsCache()
     private val primary = AtomicReference<DnsResolver>()
@@ -94,7 +109,7 @@ class DnsVpnService : VpnService() {
             return START_NOT_STICKY
         }
         startInForeground(notification(VpnState.Starting))
-        if (tun == null) startTunnel()
+        if (scope == null) startTunnel()
         return START_STICKY
     }
 
@@ -108,7 +123,7 @@ class DnsVpnService : VpnService() {
     }
 
     override fun onDestroy() {
-        if (tun != null) {
+        if (scope != null) {
             stopTunnel()
             container.vpnStateStore.set(VpnState.Off)
         }
@@ -116,24 +131,32 @@ class DnsVpnService : VpnService() {
     }
 
     private fun startTunnel() {
-        val store = container.vpnStateStore
-        store.set(VpnState.Starting)
+        container.vpnStateStore.set(VpnState.Starting)
+        val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO).also { scope = it }
+        // On the main thread like stopTunnel(): a stop while the settings load cancels the start.
+        serviceScope.launch(Dispatchers.Main) {
+            val filter = container.settingsRepository.settings.first().appFilter()
+            openTunnel(serviceScope, resolveApps(filter))
+        }
+    }
 
+    private fun openTunnel(serviceScope: CoroutineScope, apps: TunnelApps) {
         val networkDns = currentNetworkDns()
         val publicDns = publicIpv4(networkDns)
-        val pfd = establish(publicDns)
+        val pfd = establish(publicDns, apps)
         if (pfd == null) {
             // establish() returns null when VPN consent is gone.
-            store.set(VpnState.Error(VpnError.PERMISSION_DENIED))
+            stopTunnel()
+            container.vpnStateStore.set(VpnState.Error(VpnError.PERMISSION_DENIED))
             stopForeground(STOP_FOREGROUND_REMOVE)
             stopSelf()
             return
         }
         tun = pfd
         interceptedPublicDns = publicDns
+        tunnelApps = apps
         networkFallback.set(networkResolver(networkDns))
 
-        val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO).also { scope = it }
         val factory = ResolverFactory(container.httpClient, protect = { protect(it) })
         val dnsForwarder = DnsForwarder(
             scope = serviceScope,
@@ -163,13 +186,14 @@ class DnsVpnService : VpnService() {
                     started = true
                     readerJob = startReader(serviceScope, pfd, dnsForwarder)
                     watchNetwork(serviceScope, networkDns)
+                    watchApps(serviceScope)
                 }
                 refreshStatus()
             }
         }
     }
 
-    private fun establish(publicDns: List<String>): ParcelFileDescriptor? {
+    private fun establish(publicDns: List<String>, apps: TunnelApps): ParcelFileDescriptor? {
         val builder = Builder()
             .setSession(getString(R.string.app_name))
             .setMtu(MTU)
@@ -180,11 +204,7 @@ class DnsVpnService : VpnService() {
             .allowFamily(OsConstants.AF_INET6)
             .setConfigureIntent(openAppIntent())
         publicDns.forEach { builder.addRoute(it, 32) }
-        try {
-            builder.addDisallowedApplication(packageName)
-        } catch (e: PackageManager.NameNotFoundException) {
-            Log.e(TAG, "Cannot exclude the app from the VPN", e)
-        }
+        builder.limitTo(apps)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) builder.setMetered(false)
         return try {
             builder.establish()
@@ -192,6 +212,63 @@ class DnsVpnService : VpnService() {
             Log.e(TAG, "establish() failed", e)
             null
         }
+    }
+
+    private fun Builder.limitTo(apps: TunnelApps) {
+        when (apps) {
+            is TunnelApps.AllExcept -> apps.packages.forEach { name ->
+                ifInstalled(name) { addDisallowedApplication(it) }
+            }
+            is TunnelApps.Only -> {
+                val added = apps.packages.count { name -> ifInstalled(name) { addAllowedApplication(it) } }
+                // All uninstalled in the meantime: an empty allowlist would let FireDNS itself in (loop).
+                if (added == 0) ifInstalled(packageName) { addDisallowedApplication(it) }
+            }
+        }
+    }
+
+    private fun ifInstalled(name: String, add: (String) -> Unit): Boolean = try {
+        add(name)
+        true
+    } catch (e: PackageManager.NameNotFoundException) {
+        Log.w(TAG, "App not installed, ignored: $name", e)
+        false
+    }
+
+    private fun resolveApps(filter: AppFilter): TunnelApps =
+        filter.tunnelApps(packageName, container.installedApps::isInstalled)
+
+    /** Re-creates the TUN when the user changes the app list or a listed app is installed or removed. */
+    @OptIn(FlowPreview::class)
+    private fun watchApps(serviceScope: CoroutineScope) {
+        val filter = container.settingsRepository.settings.map { it.appFilter() }.distinctUntilChanged()
+        serviceScope.launch {
+            combine(filter, packageChanges()) { current, _ -> current }
+                // The user often switches several apps in a row: one restart is enough.
+                .debounce(APPS_DEBOUNCE_MS)
+                .collect { applyApps(resolveApps(it)) }
+        }
+    }
+
+    /** Emits once at the start, then at every app installed or removed (updates keep the same UID). */
+    private fun packageChanges(): Flow<Unit> = callbackFlow {
+        val receiver = object : BroadcastReceiver() {
+            override fun onReceive(context: Context, intent: Intent) {
+                if (!intent.getBooleanExtra(Intent.EXTRA_REPLACING, false)) trySend(Unit)
+            }
+        }
+        val packages = IntentFilter().apply {
+            addAction(Intent.ACTION_PACKAGE_ADDED)
+            addAction(Intent.ACTION_PACKAGE_REMOVED)
+            addDataScheme("package")
+        }
+        registerReceiver(receiver, packages)
+        send(Unit)
+        awaitClose { unregisterReceiver(receiver) }
+    }
+
+    private fun applyApps(apps: TunnelApps) = synchronized(tunnelLock) {
+        if (apps != tunnelApps) rebuildTunnel(interceptedPublicDns, apps)
     }
 
     /**
@@ -217,22 +294,29 @@ class DnsVpnService : VpnService() {
     private fun applyNetworkDns(networkDns: List<InetAddress>) {
         networkFallback.set(networkResolver(networkDns))
         val publicDns = publicIpv4(networkDns)
-        if (publicDns != interceptedPublicDns) rebuildTunnel(publicDns)
+        synchronized(tunnelLock) {
+            val apps = tunnelApps
+            if (apps != null && publicDns != interceptedPublicDns) rebuildTunnel(publicDns, apps)
+        }
         // DoH connections opened on the previous network: better to reopen them right away.
         container.httpClient.connectionPool.evictAll()
         policy.reset()
     }
 
-    /** New routes: establish() again, move reading to the new fd, close the old one. */
-    private fun rebuildTunnel(publicDns: List<String>) {
+    /**
+     * New routes or apps: establish() again, move reading to the new fd, close the old one.
+     * Call it holding [tunnelLock].
+     */
+    private fun rebuildTunnel(publicDns: List<String>, apps: TunnelApps) {
         val serviceScope = scope ?: return
         val dnsForwarder = forwarder ?: return
-        val newTun = establish(publicDns) ?: return
+        val newTun = establish(publicDns, apps) ?: return
         val oldTun = tun
         val oldReader = readerJob
         tun = newTun
         dnsForwarder.interceptedAddresses = interceptedSet(publicDns)
         interceptedPublicDns = publicDns
+        tunnelApps = apps
         readerJob = startReader(serviceScope, newTun, dnsForwarder)
         oldReader?.cancel()
         try {
@@ -316,7 +400,7 @@ class DnsVpnService : VpnService() {
         }
     }
 
-    private fun stopTunnel() {
+    private fun stopTunnel() = synchronized(tunnelLock) {
         networkCallback?.let { callback ->
             runCatching { getSystemService(ConnectivityManager::class.java).unregisterNetworkCallback(callback) }
         }
@@ -325,6 +409,7 @@ class DnsVpnService : VpnService() {
         scope = null
         readerJob = null
         forwarder = null
+        tunnelApps = null
         val oldTun = tun
         tun = null
         try {
@@ -387,6 +472,7 @@ class DnsVpnService : VpnService() {
         private const val POLL_TIMEOUT_MS = 500
         private const val FALLBACK_TIMEOUT_MS = 2000
         private const val NETWORK_DEBOUNCE_MS = 1000L
+        private const val APPS_DEBOUNCE_MS = 1000L
         private const val CHANNEL_ID = "vpn"
         private const val NOTIFICATION_ID = 1
 

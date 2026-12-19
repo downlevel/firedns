@@ -81,7 +81,15 @@
 - [ ] Daily background check: notification shows up within 24 h without opening the app
 - [ ] Announce v1.1 in the Reddit thread: the last manual update
 
-## Milestone 6 — nice-to-have
+## Milestone 6 — v1.2 Per-app choice ([#1](https://github.com/downlevel/firedns/issues/1))
+- [x] `AppFilter` (all / all except / only) with unit tests, persisted in the settings
+- [x] `DnsVpnService`: allowlist or denylist in `establish()`, TUN re-created when the list or the installed apps change
+- [x] *Apps using FireDNS* screen with D-pad app picker
+- [ ] Verify on device with AdGuard DNS: an excluded browser shows ads and the others do not; *Only…* does the opposite; switching while streaming; reboot; uninstalling a chosen app
+- [ ] Verify on device: D-pad focus and scrolling in *Settings* (now 5 rows) and in the app list
+- [ ] Same checks on Fire OS 8 (app list visibility through `<queries>`)
+
+## Milestone 7 — nice-to-have
 - [ ] Profile latency test with "ms" badges on the cards and the fastest highlighted
 - [ ] Quick toggle/tile (check what Fire OS allows first)
 - [ ] In-app language picker

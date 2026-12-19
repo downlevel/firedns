@@ -22,6 +22,10 @@ class SettingsRepository(private val store: DataStore<Settings>) {
     suspend fun setNotifiedUpdateVersionCode(versionCode: Int) =
         update { it.copy(notifiedUpdateVersionCode = versionCode) }
 
+    suspend fun setAppFilterMode(mode: AppFilterMode) = update { it.copy(appFilterMode = mode) }
+
+    suspend fun setAppUsing(packageName: String, uses: Boolean) = update { it.withAppUsing(packageName, uses) }
+
     private suspend fun update(transform: (Settings) -> Settings) {
         store.updateData(transform)
     }
