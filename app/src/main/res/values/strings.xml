@@ -53,6 +53,26 @@
     <string name="settings_autostart_desc">Turn FireDNS back on when the Fire TV restarts</string>
     <string name="settings_fallback">Automatic fallback</string>
     <string name="settings_fallback_desc">Use the network DNS if the chosen one doesn\'t respond</string>
+    <string name="settings_apps">Apps using FireDNS</string>
+    <string name="settings_apps_all">All apps</string>
+    <plurals name="settings_apps_exclude">
+        <item quantity="one">All apps except %1$d</item>
+        <item quantity="other">All apps except %1$d</item>
+    </plurals>
+    <plurals name="settings_apps_include">
+        <item quantity="one">Only %1$d app</item>
+        <item quantity="other">Only %1$d apps</item>
+    </plurals>
+    <string name="apps_mode_all">All apps</string>
+    <string name="apps_mode_exclude">All except…</string>
+    <string name="apps_mode_include">Only…</string>
+    <string name="apps_loading">Loading apps…</string>
+    <string name="apps_hint_all">Every app uses the DNS you chose in FireDNS.</string>
+    <string name="apps_hint_exclude">Turn off the apps that should use the network DNS. If an app is already open, restart it.</string>
+    <string name="apps_hint_include">Only the apps turned on use FireDNS; the others use the network DNS. If an app is already open, restart it.</string>
+    <string name="apps_hint_include_empty">Turn on at least one app. Until then, all apps use FireDNS.</string>
+    <string name="apps_section_user">Your apps</string>
+    <string name="apps_section_system">Preinstalled apps</string>
     <string name="settings_updates">Check for updates</string>
     <string name="settings_updates_desc">Once a day, check whether a new version is available. Nothing about you is sent.</string>
     <string name="settings_info">About</string>

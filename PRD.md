@@ -50,7 +50,7 @@ On Fire TV (Fire OS) the only way to change DNS is to forget the Wi-Fi network a
 ## Data model (conceptual)
 - **DnsProfile**: id, name, kind (built-in/custom), protocol (DoH/UDP), DoH URL (optional), server IP addresses, DoH bootstrap IPs (built-in only).
   - Built-in profiles are defined in code (read-only); custom ones are saved by the user.
-- **Settings**: active profile id, VPN desired ON/OFF, start on boot, fallback enabled, onboarding done.
+- **Settings**: active profile id, VPN desired ON/OFF, start on boot, fallback enabled, onboarding done, apps using FireDNS (mode + chosen packages).
 - **Runtime state (not persisted)**: VPN state (off / starting / active / fallback / error), upstream failure counter.
 
 Relations: Settings → one active DnsProfile (1:1); custom profiles 0..N.
@@ -71,7 +71,7 @@ Relations: Settings → one active DnsProfile (1:1); custom profiles 0..N.
 - DNS-over-TLS and DNS-over-QUIC.
 - Query log/history and statistics.
 - Local blocklists / custom filters.
-- Per-app rules (per-app split tunnel).
+- A different DNS profile for each app (choosing *which* apps use FireDNS is supported).
 - Running alongside a "real" VPN (Android has a single VPN slot).
 
 ## Open questions

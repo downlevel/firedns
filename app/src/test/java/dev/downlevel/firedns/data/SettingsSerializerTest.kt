@@ -22,6 +22,8 @@ class SettingsSerializerTest {
             activeProfileId = "c1",
             vpnDesiredOn = true,
             onboardingDone = true,
+            appFilterMode = AppFilterMode.EXCLUDE,
+            excludedApps = setOf("com.example.player"),
             customProfiles = listOf(
                 DnsProfile.custom("Pi-hole", DnsAddress.Udp("192.168.1.2"), id = "c1"),
                 DnsProfile.custom("NextDNS", DnsAddress.Doh("https://dns.nextdns.io/x"), id = "c2")
@@ -41,6 +43,8 @@ class SettingsSerializerTest {
         assertEquals(0, settings.lastSeenVersionCode)
         assertEquals(0, settings.notifiedUpdateVersionCode)
         assertTrue(settings.customProfiles.isEmpty())
+        // Settings saved before the per-app choice existed: every app uses FireDNS.
+        assertEquals(AppFilter(AppFilterMode.ALL, emptySet()), settings.appFilter())
     }
 
     @Test

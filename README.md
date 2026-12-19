@@ -16,6 +16,7 @@ FireDNS runs a small **local VPN** that captures only DNS queries and sends them
 - **Encrypted DNS** (DNS-over-HTTPS) for all built-in providers
 - **Your own DNS**: add NextDNS, Pi-hole or your router by IP address or DoH URL
 - **Automatic fallback** to your network DNS if the chosen provider stops answering
+- **Per-app choice**: use FireDNS for all apps, all except some, or only the ones you pick
 - **Starts on boot** and follows Wi-Fi / Ethernet changes
 - **Remote-first UI** designed for the D-pad, in English and Italian
 - **No accounts, no ads, no tracking**: nothing leaves your device except the DNS queries to the provider you chose
@@ -26,7 +27,7 @@ FireDNS runs a small **local VPN** that captures only DNS queries and sends them
 
 | Home | Settings | First launch |
 |---|---|---|
-| ![Home: power button, active profile and DNS profiles](docs/screenshots/home.png) | ![Settings: start on boot, automatic fallback, about](docs/screenshots/settings.png) | ![Onboarding explaining the local VPN](docs/screenshots/onboarding.png) |
+| ![Home: power button, active profile, apps using FireDNS, Add DNS and DNS profiles](docs/screenshots/home.png) | ![Settings: start on boot, automatic fallback, apps using FireDNS, updates, about](docs/screenshots/settings.png) | ![Onboarding explaining the local VPN](docs/screenshots/onboarding.png) |
 
 ## Supported devices
 
@@ -93,6 +94,13 @@ It does not touch the video traffic, so it won't improve quality by itself. It c
 Yes. Press *Add DNS* and enter:
 - NextDNS: `https://dns.nextdns.io/<your configuration ID>` (encrypted, uses your NextDNS blocklists)
 - Pi-hole or your router: its IP address, e.g. `192.168.1.2`
+
+**Can I use FireDNS only for some apps?**
+Yes. Open *Settings → Apps using FireDNS* and choose *All except…* or *Only…*, then switch the apps on or off. Apps left out use your network DNS. Some things to know:
+- restart an app that is already open, because it may remember the old addresses;
+- when you change the list, Android closes the open connections, so a video that is playing may pause for a moment;
+- the list shows the apps you can open from the launcher; with *Only…*, system components that are not in the list use the network DNS;
+- you cannot give each app a *different* DNS: the choice is between the active profile and the network DNS.
 
 **Can I block specific domains, such as Amazon updates?**
 Not with the built-in providers. Use NextDNS or a Pi-hole as a custom DNS and set up your own blocklist there. Keep in mind that blocking update servers also blocks security patches.

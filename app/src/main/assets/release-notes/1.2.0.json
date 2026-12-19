@@ -1,0 +1,14 @@
+{
+  "en": [
+    "Choose which apps use FireDNS: all, all except some, or only the ones you pick (Settings → Apps using FireDNS).",
+    "The Home screen now shows which apps use FireDNS.",
+    "\"Add DNS\" is now the first card on the Home screen, so it is easier to find.",
+    "Fixed the cut-off button on the welcome screen in Italian."
+  ],
+  "it": [
+    "Scegli quali app usano FireDNS: tutte, tutte tranne alcune o solo quelle che vuoi (Impostazioni → App che usano FireDNS).",
+    "La schermata principale ora mostra quali app usano FireDNS.",
+    "\"Aggiungi DNS\" è ora la prima scheda della schermata principale, così si trova più facilmente.",
+    "Corretto il pulsante \"Continua\" tagliato nella schermata iniziale."
+  ]
+}

@@ -12,6 +12,9 @@ sealed interface Screen {
 
     data object Settings : Screen
 
+    /** Which apps use FireDNS. */
+    data object Apps : Screen
+
     data object Info : Screen
 
     /** A newer release is available. */

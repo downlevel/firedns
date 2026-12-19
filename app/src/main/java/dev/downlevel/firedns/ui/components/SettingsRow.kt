@@ -32,9 +32,10 @@ import dev.downlevel.firedns.ui.theme.FireDnsColors
 @Composable
 fun SettingsRow(
     title: String,
-    description: String,
+    description: String?,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    leading: (@Composable () -> Unit)? = null,
     trailing: @Composable () -> Unit
 ) {
     val shape = RoundedCornerShape(12.dp)
@@ -50,9 +51,19 @@ fun SettingsRow(
             modifier = Modifier.padding(horizontal = 24.dp, vertical = 16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
+            if (leading != null) {
+                leading()
+                Spacer(Modifier.width(16.dp))
+            }
             Column(Modifier.weight(1f)) {
                 Text(title, style = MaterialTheme.typography.titleMedium)
-                Text(description, style = MaterialTheme.typography.bodyMedium, color = FireDnsColors.TextSecondary)
+                if (description != null) {
+                    Text(
+                        description,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = FireDnsColors.TextSecondary
+                    )
+                }
             }
             Spacer(Modifier.width(16.dp))
             trailing()
@@ -63,10 +74,11 @@ fun SettingsRow(
 @Composable
 fun SwitchSettingsRow(
     title: String,
-    description: String,
+    description: String?,
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    leading: (@Composable () -> Unit)? = null
 ) {
     SettingsRow(
         title = title,
@@ -75,7 +87,8 @@ fun SwitchSettingsRow(
         modifier = modifier.semantics(mergeDescendants = true) {
             role = Role.Switch
             toggleableState = ToggleableState(checked)
-        }
+        },
+        leading = leading
     ) {
         FireSwitch(checked)
     }

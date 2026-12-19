@@ -57,6 +57,7 @@
   - `addRoute(10.111.222.1, 32)` plus one `/32` route per public network DNS (see below): **only** DNS addresses enter the tunnel, everything else goes direct.
   - `allowFamily(AF_INET6)`: with no IPv6 address in the VPN, Android would block **all** IPv6 traffic of the apps; this lets it out normally.
   - `addDisallowedApplication(packageName)`: FireDNS's own upstream traffic does not re-enter the tunnel (no loops). UDP sockets are also `protect()`ed.
+  - Per-app choice (`AppFilter` → `TunnelApps`): *All except…* adds more `addDisallowedApplication`, *Only…* uses `addAllowedApplication` (Android accepts one or the other; with an allowlist FireDNS is outside by not being in it). Apps outside the tunnel use the network DNS. Uninstalled packages are ignored. *Only…* with no installed app behaves like *All apps*: an empty allowlist would mean every app, FireDNS included, and its upstream traffic would loop. The TUN is re-created (debounced by 1 s) when the list changes or a listed app is installed or removed; Android cannot hand over between different app lists ("Handover not possible" in logcat), so it closes the open connections of the apps in the tunnel. Apps are found through the launcher intents declared in `<queries>`, without `QUERY_ALL_PACKAGES`.
   - The TUN fd is non-blocking on API 28: a dedicated coroutine uses `poll()` with a 500 ms timeout + `read()`; MTU 1500.
 - **Forwarder**: reads IP/UDP packets to port 53 of an intercepted address, extracts the DNS payload and sends it upstream **concurrently** (one coroutine per query, 3 s timeout), then writes the answer back into the TUN with source/destination swapped and checksums recomputed. TCP to an intercepted address gets an immediate RST; ICMP and everything else is dropped.
 - **Cache**: in-memory LRU (1000 entries), key = (qname, qtype, qclass), expiry = min TTL of the answer (max 1 h); on hit it rewrites the query ID and decreases the TTLs. Cleared on every profile switch. Errors and truncated answers are not cached.
@@ -82,7 +83,7 @@ The bootstrap IPs feed a custom `okhttp3.Dns`: the DoH hostname resolves without
 ### Code layout (single `app` module)
 ```
 dev.downlevel.firedns          (applicationId; debug: dev.downlevel.firedns.debug)
-├── data/        DnsProfile, DnsAddress, Presets, Settings, SettingsSerializer, ProfileRepository, SettingsRepository
+├── data/        DnsProfile, DnsAddress, Presets, Settings, AppFilter, InstalledApps, SettingsSerializer, ProfileRepository, SettingsRepository
 ├── dns/         Ipv4, DnsMessage, Bytes, DnsCache, DnsForwarder, FallbackPolicy
 │   └── resolver/  DnsResolver, DohResolver, UdpResolver, ChainResolver, ResolverFactory
 ├── vpn/         DnsVpnService, VpnController/VpnState, AndroidVpnController, FakeVpnController, BootReceiver, Autostart
@@ -104,6 +105,9 @@ DataStore JSON (`firedns_settings.json`):
   "checkUpdates": true,              // daily update check (on by default)
   "lastSeenVersionCode": 12,         // last version whose "What's new" was shown
   "notifiedUpdateVersionCode": 13,   // last available version already notified
+  "appFilterMode": "EXCLUDE",        // ALL | EXCLUDE | INCLUDE
+  "excludedApps": ["com.example.player"], // used by EXCLUDE
+  "includedApps": [],               // used by INCLUDE
   "customProfiles": [
     {
       "id": "uuid",
