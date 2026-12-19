@@ -98,6 +98,7 @@ Yes. Press *Add DNS* and enter:
 **Can I use FireDNS only for some apps?**
 Yes. Open *Settings → Apps using FireDNS* and choose *All except…* or *Only…*, then switch the apps on or off. Apps left out use your network DNS. Some things to know:
 - restart an app that is already open, because it may remember the old addresses;
+- when you change the list, Android closes the open connections, so a video that is playing may pause for a moment;
 - the list shows the apps you can open from the launcher; with *Only…*, system components that are not in the list use the network DNS;
 - you cannot give each app a *different* DNS: the choice is between the active profile and the network DNS.
 
