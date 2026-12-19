@@ -10,20 +10,22 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import dev.downlevel.firedns.R
+import dev.downlevel.firedns.data.AppFilterMode
 import dev.downlevel.firedns.data.DnsProfile
 import dev.downlevel.firedns.data.DnsProtocol
 import dev.downlevel.firedns.ui.theme.FireDnsColors
 import dev.downlevel.firedns.vpn.VpnState
 import java.net.URI
 
-/** VPN state + active profile, next to the PowerToggle. */
+/** VPN state + active profile + which apps use it, next to the PowerToggle. */
 @Composable
-fun StatusHeader(state: VpnState, profile: DnsProfile, modifier: Modifier = Modifier) {
+fun StatusHeader(state: VpnState, profile: DnsProfile, apps: String, modifier: Modifier = Modifier) {
     val (label, color) = when (state) {
         VpnState.Off -> R.string.status_off to FireDnsColors.TextSecondary
         VpnState.Starting -> R.string.status_starting to FireDnsColors.TextPrimary
@@ -43,7 +45,22 @@ fun StatusHeader(state: VpnState, profile: DnsProfile, modifier: Modifier = Modi
             style = MaterialTheme.typography.bodyMedium,
             color = FireDnsColors.TextSecondary
         )
+        Text(
+            apps,
+            style = MaterialTheme.typography.bodyMedium,
+            color = FireDnsColors.TextPrimary,
+            modifier = Modifier.padding(top = 4.dp)
+        )
     }
+}
+
+/** "All apps", "All apps except 2", "Only 1 app". [chosen]: apps chosen for [mode] that are still installed. */
+@Composable
+fun appsSummary(mode: AppFilterMode, chosen: Int): String = when {
+    // With no app left to apply it to, the filter has no effect (see AppFilter.tunnelApps).
+    mode == AppFilterMode.ALL || chosen == 0 -> stringResource(R.string.settings_apps_all)
+    mode == AppFilterMode.EXCLUDE -> pluralStringResource(R.plurals.settings_apps_exclude, chosen, chosen)
+    else -> pluralStringResource(R.plurals.settings_apps_include, chosen, chosen)
 }
 
 @Composable

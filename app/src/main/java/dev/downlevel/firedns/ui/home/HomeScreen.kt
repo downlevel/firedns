@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -28,6 +29,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
@@ -49,6 +51,7 @@ import dev.downlevel.firedns.ui.components.PowerToggle
 import dev.downlevel.firedns.ui.components.ProfileCard
 import dev.downlevel.firedns.ui.components.ProfileMenuDialog
 import dev.downlevel.firedns.ui.components.StatusHeader
+import dev.downlevel.firedns.ui.components.appsSummary
 import dev.downlevel.firedns.ui.components.screenPadding
 import dev.downlevel.firedns.vpn.VpnError
 import dev.downlevel.firedns.vpn.VpnState
@@ -70,14 +73,29 @@ fun HomeScreen(
     var menuFor by remember { mutableStateOf<DnsProfile?>(null) }
     var deleteFor by remember { mutableStateOf<DnsProfile?>(null) }
     val toggleFocus = remember { FocusRequester() }
+    val activeFocus = remember { FocusRequester() }
+    val profilesState = rememberLazyListState()
 
     Column(modifier.fillMaxSize().screenPadding()) {
         TopBar(onOpenSettings)
         Spacer(Modifier.height(16.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            PowerToggle(state.vpnState, onToggle, Modifier.focusRequester(toggleFocus))
+            PowerToggle(
+                state.vpnState,
+                onToggle,
+                Modifier
+                    .focusRequester(toggleFocus)
+                    .focusProperties {
+                        // Down goes to the active profile, not to "Add DNS", which is right below the button.
+                        // With a banner in between, or the card scrolled away, the default search applies.
+                        val hasBanner = state.vpnState is VpnState.Error || updateVersionName != null
+                        val activeVisible =
+                            profilesState.layoutInfo.visibleItemsInfo.any { it.key == state.activeProfile.id }
+                        down = if (!hasBanner && activeVisible) activeFocus else FocusRequester.Default
+                    }
+            )
             Spacer(Modifier.width(40.dp))
-            StatusHeader(state.vpnState, state.activeProfile)
+            StatusHeader(state.vpnState, state.activeProfile, appsSummary(state.appFilterMode, state.chosenApps))
         }
         StatusBanner(state.vpnState, onRetry, Modifier.padding(top = 16.dp))
         if (updateVersionName != null) {
@@ -92,20 +110,24 @@ fun HomeScreen(
         Spacer(Modifier.weight(1f))
         Text(stringResource(R.string.home_profiles), style = MaterialTheme.typography.titleLarge)
         LazyRow(
+            state = profilesState,
             horizontalArrangement = Arrangement.spacedBy(16.dp),
             // Room for the focus scale, otherwise the card gets clipped.
             contentPadding = PaddingValues(vertical = 8.dp, horizontal = 6.dp)
         ) {
-            items(state.profiles, key = { it.id }) { profile ->
-                ProfileCard(
-                    profile = profile,
-                    active = profile.id == state.activeProfile.id,
-                    onClick = { onSelect(profile) },
-                    onMenu = if (profile.isPreset) null else ({ menuFor = profile })
-                )
-            }
+            // First, or with four built-in profiles it would be off screen and nobody would find it.
             item(key = "add") {
                 AddProfileCard(onClick = onAdd, showHint = !state.hasCustomProfiles)
+            }
+            items(state.profiles, key = { it.id }) { profile ->
+                val active = profile.id == state.activeProfile.id
+                ProfileCard(
+                    profile = profile,
+                    active = active,
+                    onClick = { onSelect(profile) },
+                    modifier = if (active) Modifier.focusRequester(activeFocus) else Modifier,
+                    onMenu = if (profile.isPreset) null else ({ menuFor = profile })
+                )
             }
         }
     }

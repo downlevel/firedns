@@ -64,14 +64,14 @@ Home
   - Top: flame + "FireDNS" on the left; settings gear on the right.
   - **State block**: big circular ON/OFF button (160 dp) on the left; on the right the state ("Active" / "Off" / "Starting…" / "Fallback" / "Error"), the active profile name, a protocol badge (DoH / UDP) and its host. When ON the button is orange; when OFF it has a gray outline.
   - **Banner** (conditional) below the state: fallback (amber) or error (red) with a short message and an action.
-  - **"Profiles" row**: section title + horizontal `LazyRow` of cards (200×116 dp). Order: built-in (Cloudflare, Google, AdGuard, Quad9), custom, "+ Add DNS" card.
+  - **"Profiles" row**: section title + horizontal `LazyRow` of cards (200×116 dp). Order: "+ Add DNS" card (168 dp, first so it is always visible), built-in (Cloudflare, Google, AdGuard, Quad9), custom. ↓ from the power button goes to the active profile.
 - **Profile editor**: two columns. Left: the form (Name, Address with hint "IP (e.g. 192.168.1.2) or DoH URL (https://…)", live detected-protocol badge, validation message), "Save" (primary) and "Cancel" at the bottom. Right: a short help panel with examples (NextDNS, Pi-hole). Inputs use the Fire OS on-screen keyboard.
 - **Settings**: full-width vertical rows with a switch on the right: "Start on boot", "Automatic fallback"; "About" row with a chevron.
 - **About**: name, version, repository URL, license, disclaimer ("FireDNS is meant for privacy, ad blocking and speed. Use it in compliance with the laws of your country.").
 
 ### Recurring components
 - **PowerToggle** — big ON/OFF button with off / starting (spinner) / on / error states.
-- **StatusHeader** — state text + profile + protocol badge + host.
+- **StatusHeader** — state text + profile + protocol badge + host + which apps use FireDNS ("All apps", "All apps except 2", "Only 1 app").
 - **ProfileCard** — colored initial avatar, protocol badge, name, host or IP; "active" indicator (orange border + green check).
 - **AddProfileCard** — dashed card with "+"; in the empty state it also shows "NextDNS, Pi-hole…".
 - **ProtocolBadge** — "DoH" chip (soft orange) / "UDP" chip (gray).

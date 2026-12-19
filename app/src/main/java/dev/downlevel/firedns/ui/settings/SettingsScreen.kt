@@ -17,17 +17,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Icon
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import dev.downlevel.firedns.R
-import dev.downlevel.firedns.data.AppFilterMode
 import dev.downlevel.firedns.data.Settings
 import dev.downlevel.firedns.ui.components.SettingsRow
 import dev.downlevel.firedns.ui.components.SwitchSettingsRow
+import dev.downlevel.firedns.ui.components.appsSummary
 import dev.downlevel.firedns.ui.components.screenPadding
 
 @Composable
@@ -70,7 +69,7 @@ fun SettingsScreen(
             )
             SettingsRow(
                 title = stringResource(R.string.settings_apps),
-                description = appsDescription(settings.appFilterMode, chosenApps),
+                description = appsSummary(settings.appFilterMode, chosenApps),
                 onClick = onOpenApps
             ) {
                 Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
@@ -91,11 +90,4 @@ fun SettingsScreen(
         }
     }
     LaunchedEffect(Unit) { firstFocus.requestFocus() }
-}
-
-@Composable
-private fun appsDescription(mode: AppFilterMode, chosen: Int): String = when {
-    mode == AppFilterMode.ALL || chosen == 0 -> stringResource(R.string.settings_apps_all)
-    mode == AppFilterMode.EXCLUDE -> pluralStringResource(R.plurals.settings_apps_exclude, chosen, chosen)
-    else -> pluralStringResource(R.plurals.settings_apps_include, chosen, chosen)
 }

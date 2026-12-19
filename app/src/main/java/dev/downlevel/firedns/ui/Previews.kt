@@ -47,7 +47,9 @@ private fun HomePreview(vpnState: VpnState, withCustom: Boolean = true) = Frame 
         state = HomeUiState(
             vpnState = vpnState,
             profiles = Presets.all + if (withCustom) customProfiles else emptyList(),
-            activeProfile = Presets.adguard
+            activeProfile = Presets.adguard,
+            appFilterMode = if (withCustom) AppFilterMode.EXCLUDE else AppFilterMode.ALL,
+            chosenApps = if (withCustom) 2 else 0
         ),
         onToggle = {},
         onRetry = {},

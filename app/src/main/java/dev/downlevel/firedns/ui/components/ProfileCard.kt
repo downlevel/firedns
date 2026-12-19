@@ -42,6 +42,9 @@ import dev.downlevel.firedns.ui.theme.FireDnsColors
 
 private val CardWidth = 200.dp
 private val CardHeight = 116.dp
+
+/** Narrower than a profile, so the edge of the fourth one shows that the row scrolls. */
+private val AddCardWidth = 168.dp
 private val CardShape = RoundedCornerShape(12.dp)
 
 /**
@@ -114,7 +117,7 @@ fun ProfileCard(
 fun AddProfileCard(onClick: () -> Unit, showHint: Boolean, modifier: Modifier = Modifier) {
     Surface(
         onClick = onClick,
-        modifier = modifier.size(CardWidth, CardHeight),
+        modifier = modifier.size(AddCardWidth, CardHeight),
         shape = ClickableSurfaceDefaults.shape(CardShape),
         colors = FireFocus.colors(container = Color.Transparent),
         border = FireFocus.border(CardShape),
