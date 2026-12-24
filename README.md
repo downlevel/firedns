@@ -91,12 +91,12 @@ This has not been tested. FireDNS applies whatever your DNS provider blocks, so 
 It does not touch the video traffic, so it won't improve quality by itself. It can help if your ISP interferes at the DNS level or its DNS sends you to a poor streaming server. It won't help if the ISP slows down the traffic itself.
 
 **Can I use NextDNS or my Pi-hole?**
-Yes. Press *Add DNS* and enter:
+Yes. Press *Add DNS* (the first card on the Home screen) and enter:
 - NextDNS: `https://dns.nextdns.io/<your configuration ID>` (encrypted, uses your NextDNS blocklists)
 - Pi-hole or your router: its IP address, e.g. `192.168.1.2`
 
 **Can I use FireDNS only for some apps?**
-Yes. Open *Settings → Apps using FireDNS* and choose *All except…* or *Only…*, then switch the apps on or off. Apps left out use your network DNS. Some things to know:
+Yes, from version 1.2. Open *Settings → Apps using FireDNS* and choose *All except…* or *Only…*, then switch the apps on or off. Apps left out use your network DNS. Some things to know:
 - restart an app that is already open, because it may remember the old addresses;
 - when you change the list, Android closes the open connections, so a video that is playing may pause for a moment;
 - the list shows the apps you can open from the launcher; with *Only…*, system components that are not in the list use the network DNS;
@@ -122,7 +122,7 @@ From version 1.1, FireDNS checks for new versions once a day. When one is out, y
 On version 1.0, update by hand once: open Downloader, enter `8088747` again and install over the current app.
 
 **How do I check it works?**
-Select *AdGuard DNS* and open a site full of ads, or from a computer run `adb shell ping -c1 doubleclick.net`: with AdGuard it resolves to `0.0.0.0`/`127.0.0.1`, with Cloudflare to a real address.
+Select *AdGuard DNS* and open a site full of ads, or from a computer run `adb shell ping -c1 doubleclick.net`: with AdGuard it resolves to `0.0.0.0`/`127.0.0.1`, with Cloudflare to a real address. Run the `adb` check with *Apps using FireDNS* set to *All apps*: with *Only…* it uses your network DNS, because `adb` is not one of the chosen apps. The Home screen shows the current choice.
 
 **Installation fails with "package damaged or incompatible". What can I do?**
 Check *Settings → My Fire TV → About → Fire TV OS*. FireDNS needs Fire OS 7 or later: if you see 6.x, look for a system update, because the app cannot be installed on that version. Otherwise the download may be incomplete: delete the file in Downloader and download it again with the full URL above.

@@ -116,10 +116,16 @@
   .doh { font-size: 1.5cqw; color: var(--fire); background: #3A2517; border-radius: 2cqw; padding: .3cqw 1.05cqw; }
   .active-host { font-size: 1.75cqw; font-weight: 400; color: var(--muted); }
   .profiles-title { margin-bottom: 1.2cqw; font-size: 2.3cqw; }
-  .profiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.6cqw; }
+  .active-apps { margin-top: .4cqw; font-size: 1.75cqw; font-weight: 400; }
+  /* Like the app: the row is wider than the screen and scrolls to the focused card. Widths in cqw are used by the script. */
+  .row { margin: -1.2cqw; padding: 1.2cqw; overflow: hidden; }
+  .profiles { display: flex; gap: 1.6cqw; transition: transform .2s; }
+  .profiles .profile { flex: none; width: 20.8cqw; }
+  .profiles .add { width: 17.6cqw; align-items: center; justify-content: center; background: none; border: .2cqw dashed #6B6F76; }
+  .add svg { width: 3cqw; height: 3cqw; margin-bottom: .4cqw; }
   .profile { position: relative; height: 12.2cqw; padding: 1.3cqw; display: flex; flex-direction: column; align-items: flex-start; border-radius: 1.25cqw; border: .2cqw solid transparent; background: var(--surface); color: var(--text); text-align: left; white-space: nowrap; transition: transform .16s, background-color .16s; }
   .profile.active { border-color: var(--fire); }
-  .profile.focus { border: .4cqw solid var(--fire); padding: 1.1cqw; background: var(--raised); transform: scale(1.06); }
+  .profile.focus, .profiles .add.focus { border: .4cqw solid var(--fire); padding: 1.1cqw; background: var(--raised); transform: scale(1.06); }
   .avatar { width: 3.2cqw; height: 3.2cqw; margin-bottom: auto; border-radius: 50%; display: grid; place-items: center; font-size: 1.7cqw; font-weight: 700; background: var(--c); }
   .check { display: none; position: absolute; top: 1.9cqw; right: 1.3cqw; width: 2cqw; height: 2cqw; }
   .active .check { display: block; }
@@ -164,6 +170,7 @@
   .chips { display: flex; flex-wrap: wrap; gap: 10px; }
   .chip { display: inline-flex; align-items: center; gap: 10px; padding: 6px 18px 6px 6px; border-radius: 999px; background: #FFF; font-size: 17px; font-weight: 700; }
   .chip i { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--c); color: #FFF; font-size: 16px; font-style: normal; }
+  .chip.plain { min-height: 46px; padding-left: 18px; }
   .only { background: #FFF; border-radius: 24px; padding: clamp(20px, 4vw, 56px); }
   .only .big { font-size: clamp(30px, 3.4vw, 44px); }
   .only > p { max-width: 640px; margin-top: 14px; }
@@ -266,11 +273,18 @@
                   <div class="state">Active</div>
                   <div class="active-dns"><span id="dns-name">Cloudflare</span><span class="doh">DoH</span></div>
                   <div class="active-host" id="dns-host">cloudflare-dns.com</div>
+                  <div class="active-apps">All apps</div>
                 </div>
               </div>
               <div>
                 <div class="profiles-title">Profiles</div>
+                <div class="row">
                 <div class="profiles">
+                <button type="button" class="profile add">
+                  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 4v16M4 12h16"/></svg>
+                  <span class="name">Add DNS</span>
+                  <span class="host">NextDNS, Pi-hole…</span>
+                </button>
                 <button type="button" class="profile active" aria-pressed="true" data-say="is answering, with encrypted DNS-over-HTTPS.">
                   <span class="avatar" style="--c: #3B6FD8" aria-hidden="true">C</span>
                   <svg class="check" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#4CD08A"/><path d="M6.5 12.5l3.6 3.6 7.4-7.6" fill="none" stroke="#121315" stroke-width="2.6"/></svg>
@@ -295,6 +309,7 @@
                   <span class="name">Quad9</span>
                   <span class="host">dns.quad9.net</span>
                 </button>
+                </div>
                 </div>
               </div>
             </div>
@@ -368,6 +383,11 @@
             <p>Add NextDNS, a Pi-hole or your router by IP address or DoH URL, with your own blocklists.</p>
             <div class="chips"><span class="chip"><i style="--c: #1B7373" aria-hidden="true">N</i>NextDNS</span><span class="chip"><i style="--c: #A3376F" aria-hidden="true">P</i>Pi-hole</span></div>
           </div>
+          <div class="goal">
+            <h3>Pick the apps</h3>
+            <p>Use FireDNS for all apps, for all except some, or only for the ones you choose. The others keep your network DNS.</p>
+            <div class="chips"><span class="chip plain">All apps</span><span class="chip plain">All except…</span><span class="chip plain">Only…</span></div>
+          </div>
       </div>
       <div class="only">
         <h3 class="big">Only DNS, nothing else</h3>
@@ -397,7 +417,7 @@
         </figure>
         <figure>
           <img src="screenshots/settings.png" alt="FireDNS settings: start on boot, automatic fallback, apps using FireDNS, updates, about" width="1920" height="1080" loading="lazy">
-          <figcaption><strong>Settings.</strong> Start on boot and automatic fallback.</figcaption>
+          <figcaption><strong>Settings.</strong> Start on boot, automatic fallback and which apps use FireDNS.</figcaption>
         </figure>
       </div>
     </div>
@@ -462,6 +482,10 @@ adb install -r firedns.apk</pre>
             <p>Yes. Press <strong>Add DNS</strong> and enter <code>https://dns.nextdns.io/&lt;your configuration ID&gt;</code> for NextDNS (encrypted, uses your NextDNS blocklists), or the IP address of your Pi-hole or router, e.g. <code>192.168.1.2</code>.</p>
           </details>
           <details>
+            <summary>Can I use FireDNS only for some apps?</summary>
+            <p>Yes, from version 1.2. Open <strong>Settings → Apps using FireDNS</strong> and choose <strong>All except…</strong> or <strong>Only…</strong>, then switch the apps on or off. Apps left out use your network DNS. You cannot give each app a different DNS.</p>
+          </details>
+          <details>
             <summary>Does it help with streaming or ISP throttling?</summary>
             <p>It does not touch the video traffic, so it won't improve quality by itself. It can help if your ISP interferes at the DNS level or its DNS sends you to a poor streaming server. It won't help if the ISP slows down the traffic itself.</p>
           </details>
@@ -502,38 +526,59 @@ adb install -r firedns.apk</pre>
   (function () {
     var demo = document.getElementById('demo');
     var toggle = demo.querySelector('.toggle');
-    var profiles = Array.prototype.slice.call(demo.querySelectorAll('.profile'));
+    var row = demo.querySelector('.profiles');
+    var cards = Array.prototype.slice.call(demo.querySelectorAll('.profile')); // cards[0] is "Add DNS"
     var $ = function (id) { return document.getElementById(id); };
-    var on = true, active = 0, onToggle = false, col = 2;
+    var on = true, active = 1, onToggle = false, col = 3, adding = false, scroll = 0;
+    var ADD = 17.6, CARD = 20.8, GAP = 1.6, VIEW = 90; // cqw, as in the CSS
+
+    /** Scrolls only as much as needed to show the focused card. */
+    function reveal() {
+      var left = col === 0 ? 0 : ADD + GAP + (col - 1) * (CARD + GAP);
+      var right = left + (col === 0 ? ADD : CARD);
+      scroll = Math.min(left, Math.max(scroll, right - VIEW));
+      row.style.transform = scroll ? 'translateX(' + -scroll + 'cqw)' : '';
+    }
 
     function set(el, text) { if (el.textContent !== text) el.textContent = text; }
 
     function render() {
-      var p = profiles[active];
+      var p = cards[active];
       var name = p.querySelector('.name').textContent;
       demo.classList.toggle('off', !on);
       toggle.classList.toggle('focus', onToggle);
       toggle.setAttribute('aria-pressed', on);
-      profiles.forEach(function (el, i) {
+      cards.forEach(function (el, i) {
         el.classList.toggle('active', i === active);
         el.classList.toggle('focus', !onToggle && i === col);
-        el.setAttribute('aria-pressed', i === active);
+        if (i > 0) el.setAttribute('aria-pressed', i === active);
       });
+      reveal();
       set(demo.querySelector('.state'), on ? 'Active' : 'Off');
       set($('dns-name'), name);
       set($('dns-host'), p.querySelector('.host').textContent);
+      if (adding) {
+        set($('say-name'), 'Add your own DNS:');
+        set($('say-text'), 'in the app, enter an IP address or a DoH URL, such as NextDNS, a Pi-hole or your router.');
+        return;
+      }
       set($('say-name'), on ? name : 'FireDNS is off.');
       set($('say-text'), on ? p.dataset.say : 'Your Fire TV is using your network DNS.');
     }
 
-    function select(i) { on = true; active = col = i; onToggle = false; }
+    function select(i) {
+      col = i;
+      onToggle = false;
+      if (i === 0) adding = true;
+      else { on = true; active = i; }
+    }
     function power() { on = !on; onToggle = true; }
 
     var keys = {
       up: function () { onToggle = true; },
-      down: function () { onToggle = false; },
+      down: function () { if (onToggle) { onToggle = false; col = active; } },
       left: function () { if (!onToggle) col = Math.max(0, col - 1); },
-      right: function () { if (!onToggle) col = Math.min(profiles.length - 1, col + 1); },
+      right: function () { if (!onToggle) col = Math.min(cards.length - 1, col + 1); },
       ok: function () { if (onToggle) power(); else select(col); },
       power: power
     };
@@ -541,9 +586,10 @@ adb install -r firedns.apk</pre>
     demo.addEventListener('click', function (e) {
       var b = e.target.closest('button');
       if (!b) return;
+      adding = false;
       if (b.dataset.key) keys[b.dataset.key]();
       else if (b === toggle) power();
-      else select(profiles.indexOf(b));
+      else select(cards.indexOf(b));
       render();
     });
   })();
