@@ -59,12 +59,12 @@
 - [ ] QR code to the repository on the About screen (nice-to-have)
 
 ## Milestone 4 — Polish & release
-- [ ] Manual test checklist on every device: first launch, ON/OFF, profile switch, custom UDP and DoH DNS, reboot, unreachable upstream (fallback and recovery), another VPN, network change, standby, VoiceView
+- [x] Manual test checklist (Fire TV Stick HD, Fire OS 7): first launch, ON/OFF, profile switch, custom UDP and DoH DNS, reboot, unreachable upstream (fallback and recovery), another VPN, network change, standby, VoiceView
 - [ ] Measure added latency and idle RAM/CPU on the weakest Stick
 - [x] README with screenshots, Downloader install guide, FAQ (VPN slot, privacy), disclaimer
 - [x] Test releases v0.9.0 – v0.9.3 through the signed release pipeline
 - [x] Make the repository public and test the install from Downloader (code 8088747)
-- [ ] Tag `v1.0.0` → Release → register a Downloader short code
+- [x] Tag `v1.0.0` → Release → register a Downloader short code
 - [ ] Announce on r/fireTV, r/Adguard, r/nextdns, XDA (privacy/ad-blocking positioning only)
 
 ## Milestone 5 — v1.1 Self-update
@@ -79,7 +79,7 @@
 - [x] `ACTION_MANAGE_UNKNOWN_APP_SOURCES` opens the right screen on Fire OS 7
 - [ ] Same check on Fire OS 8 (no device yet)
 - [ ] Daily background check: notification shows up within 24 h without opening the app
-- [ ] Announce v1.1 in the Reddit thread: the last manual update
+- [x] Announce v1.1 in the Reddit thread: the last manual update
 
 ## Milestone 6 — v1.2 Per-app choice ([#1](https://github.com/downlevel/firedns/issues/1))
 - [x] `AppFilter` (all / all except / only) with unit tests, persisted in the settings
@@ -91,8 +91,8 @@
 - [x] Home: which apps use FireDNS, "Add DNS" as the first card; onboarding button no longer cut off in Italian (verified on device)
 - [x] Website demo (`docs/index.html`): show the new Home layout
 - [x] Release v1.2.0
-- [ ] Verify on device: update from v1.1.1 to v1.2.0 from inside the app
-- [ ] Announce v1.2 in the Reddit thread
+- [x] Verify on device: update from v1.1.1 to v1.2.0 from inside the app
+- [x] Announce v1.2 in the Reddit thread
 - [ ] Same checks on Fire OS 8 (app list visibility through `<queries>`)
 
 ## Milestone 7 — nice-to-have
