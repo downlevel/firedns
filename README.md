@@ -124,8 +124,8 @@ On version 1.0, update by hand once: open Downloader, enter `8088747` again and 
 **How do I check it works?**
 Select *AdGuard DNS* and open a site full of ads, or from a computer run `adb shell ping -c1 doubleclick.net`: with AdGuard it resolves to `0.0.0.0`/`127.0.0.1`, with Cloudflare to a real address. Run the `adb` check with *Apps using FireDNS* set to *All apps*: with *Only…* it uses your network DNS, because `adb` is not one of the chosen apps. The Home screen shows the current choice.
 
-**Installation fails with "package damaged or incompatible". What can I do?**
-Check *Settings → My Fire TV → About → Fire TV OS*. FireDNS needs Fire OS 7 or later: if you see 6.x, look for a system update, because the app cannot be installed on that version. Otherwise the download may be incomplete: delete the file in Downloader and download it again with the full URL above.
+**Installation fails with "There was a problem parsing the package" or "package damaged or incompatible". What can I do?**
+Check *Settings → My Fire TV → About → Fire TV OS*. FireDNS needs Fire OS 7 or later: if you see 5.x or 6.x, look for a system update, because the app cannot be installed on that version. Otherwise the download may be incomplete: delete the file in Downloader and download it again with the full URL above.
 
 ## How it works
 
