@@ -33,7 +33,9 @@ FireDNS runs a small **local VPN** that captures only DNS queries and sends them
 
 Fire TV devices running **Fire OS 7 or later** (Android 9+): Fire TV Stick 4K Max, 4K, 4K Plus, HD (2024), Fire TV Cube and TVs with Fire TV built in.
 
-**Not supported:** devices running **Vega OS** (Fire TV Stick 4K Select, Fire TV Stick HD 2nd gen), which cannot install Android apps.
+**Not supported:**
+- devices running **Fire OS 5 or 6**, including the original Fire TV Stick 4K (1st gen, 2018) if it is still on Fire OS 6. Check the version in *Settings → My Fire TV → About → Fire TV OS*;
+- devices running **Vega OS** (Fire TV Stick 4K Select, Fire TV Stick HD 2nd gen), which cannot install Android apps.
 
 **Google TV / Android TV:** it is a standard Android TV app (Android 9+), so it should work, but it has not been tested yet. If you try it, please report back in an issue.
 
