@@ -1,0 +1,10 @@
+{
+  "en": [
+    "New experimental option: block Fire OS updates, with any DNS (Settings → Block Fire OS updates). It is off by default and also blocks security patches.",
+    "With \"Only…\" some apps, the block also covers the Fire OS updater."
+  ],
+  "it": [
+    "Nuova opzione sperimentale: blocca gli aggiornamenti di Fire OS, con qualsiasi DNS (Impostazioni → Blocca aggiornamenti Fire OS). È spenta di default e blocca anche le patch di sicurezza.",
+    "Con \"Solo…\" alcune app, il blocco vale anche per il sistema di aggiornamento di Fire OS."
+  ]
+}

@@ -105,7 +105,8 @@
 - [ ] Verify on device: streaming with the toggle on
 - [ ] Verify on device: the download of a real update is blocked (the check stops before it, so the download domains are unconfirmed)
 - [ ] Same checks on Fire OS 8
-- [ ] If it works: README FAQ, ARCHITECTURE.md, release notes. If not: drop the branch and record why in FEEDBACK.md
+- [x] README FAQ, ARCHITECTURE.md, release notes for v1.3.0
+- [ ] Release v1.3.0
 
 ## Milestone 7 — nice-to-have
 - [ ] Profile latency test with "ms" badges on the cards and the fastest highlighted

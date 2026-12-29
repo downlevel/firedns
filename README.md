@@ -102,8 +102,16 @@ Yes, from version 1.2. Open *Settings → Apps using FireDNS* and choose *All ex
 - the list shows the apps you can open from the launcher; with *Only…*, system components that are not in the list use the network DNS;
 - you cannot give each app a *different* DNS: the choice is between the active profile and the network DNS.
 
-**Can I block specific domains, such as Amazon updates?**
-Not with the built-in providers. Use NextDNS or a Pi-hole as a custom DNS and set up your own blocklist there. Keep in mind that blocking update servers also blocks security patches.
+**Can I block Fire OS updates?**
+Yes, from version 1.3, as an experimental option: *Settings → Block Fire OS updates*. It is off by default and works with any DNS provider. Some things to know:
+- it also blocks security patches, so turn it off now and then to update;
+- it works only while FireDNS is on;
+- *Settings → My Fire TV → About → Check for Updates* then ends with an error: that is the block working;
+- with *Only…* some apps, the Fire OS updater uses FireDNS too, otherwise it could not be blocked;
+- tested on a Fire TV Stick HD with Fire OS 7.7: it stops the update check, while the home screen and the Appstore keep working. Not tested on Fire OS 8 yet. Amazon can change its update servers at any time, so it is not a guarantee.
+
+**Can I block other domains?**
+Not in FireDNS. Use NextDNS or a Pi-hole as a custom DNS and set up your own blocklist there.
 
 **Fire OS adds its own extra DNS servers. Does FireDNS still catch all queries?**
 FireDNS catches the queries the system sends to the virtual DNS and to the **public** DNS servers of your network (e.g. `8.8.8.8` set on the Wi-Fi), and answers them with your chosen provider. It cannot catch:
