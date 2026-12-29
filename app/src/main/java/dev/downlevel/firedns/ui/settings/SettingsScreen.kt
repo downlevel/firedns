@@ -76,12 +76,12 @@ fun SettingsScreen(
             ) {
                 Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
             }
-            // The Fire OS updater is a system component: with "Only…" its queries stay outside the tunnel.
-            val updaterOutside = settings.appFilterMode == AppFilterMode.INCLUDE && chosenApps > 0
+            // With "Only…" the block adds the Fire OS updater to the apps in the tunnel (Settings.appFilter).
+            val updaterAdded = settings.appFilterMode == AppFilterMode.INCLUDE && chosenApps > 0
             SwitchSettingsRow(
                 title = stringResource(R.string.settings_block_updates),
                 description = stringResource(
-                    if (updaterOutside) {
+                    if (updaterAdded) {
                         R.string.settings_block_updates_desc_only
                     } else {
                         R.string.settings_block_updates_desc

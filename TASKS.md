@@ -97,8 +97,14 @@
 
 ## Block Fire OS updates (experimental, branch `feature/block-fireos-updates`)
 - [x] `UpdateBlocklist`, NXDOMAIN in `DnsForwarder` before cache and fallback, toggle in *Settings*, unit tests
-- [ ] Verify on device: with the toggle off, which domains *Check for updates* queries (debug build, `adb logcat -s FireDNS`); correct the list
-- [ ] Verify on device: with the toggle on, *Check for updates* fails, while the home screen, Appstore downloads and streaming still work
+- [x] Verify on device (Fire TV Stick `AFTSS`, Fire OS 7.7.1.8, Cloudflare, *All apps*, 2026-12-29): with the toggle on, *Check for updates* queries `softwareupdates.amazon.com`, gets NXDOMAIN and ends with "Update error"; the home screen, an Appstore page and an Appstore download (VLC) work. The other three domains are blocked but the check did not query them
+- [x] Fix: a listed domain looked up just before turning the toggle on stayed reachable from Android's DNS cache. Answers for the listed domains now have TTL 0
+- [x] Fix: query log of debug builds at info level (Fire OS hides debug messages)
+- [x] With *Only…*, the block adds the Fire OS updater (`com.amazon.device.software.ota`) to the apps in the tunnel; otherwise its queries never reach FireDNS
+- [ ] Verify on device: the two fixes above, and the block with *Only…* (is the updater package enough?) (unit tests only so far)
+- [ ] Verify on device: streaming with the toggle on
+- [ ] Verify on device: the download of a real update is blocked (the check stops before it, so the download domains are unconfirmed)
+- [ ] Same checks on Fire OS 8
 - [ ] If it works: README FAQ, ARCHITECTURE.md, release notes. If not: drop the branch and record why in FEEDBACK.md
 
 ## Milestone 7 — nice-to-have

@@ -12,6 +12,8 @@
 
     <!-- From Android 11 other apps are hidden: make the launchable ones visible for the per-app setting. -->
     <queries>
+        <!-- Fire OS updater, added to the tunnel when its updates are blocked (UpdateBlocklist). -->
+        <package android:name="com.amazon.device.software.ota" />
         <intent>
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />

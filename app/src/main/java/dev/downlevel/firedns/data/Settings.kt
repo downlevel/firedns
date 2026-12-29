@@ -1,5 +1,6 @@
 package dev.downlevel.firedns.data
 
+import dev.downlevel.firedns.dns.UpdateBlocklist
 import kotlinx.serialization.Serializable
 
 /** All persisted app state (a single DataStore JSON file). */
@@ -37,7 +38,9 @@ data class Settings(
             AppFilterMode.ALL -> emptySet()
             AppFilterMode.EXCLUDE -> excludedApps
             AppFilterMode.INCLUDE -> includedApps
-        }
+        },
+        // Outside the tunnel its queries would never reach FireDNS, and could not be blocked.
+        required = if (blockSystemUpdates) setOf(UpdateBlocklist.UPDATER_PACKAGE) else emptySet()
     )
 
     /** Sets whether an app uses FireDNS in the current mode; the other mode's list is left alone. */

@@ -1,5 +1,6 @@
 package dev.downlevel.firedns.data
 
+import dev.downlevel.firedns.dns.UpdateBlocklist
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -33,6 +34,27 @@ class AppFilterTest {
     fun `include with no installed app falls back to all apps`() {
         assertEquals(TunnelApps.AllExcept(setOf(own)), tunnel(AppFilterMode.INCLUDE))
         assertEquals(TunnelApps.AllExcept(setOf(own)), tunnel(AppFilterMode.INCLUDE, "gone", own))
+    }
+
+    @Test
+    fun `include adds the required apps only when installed and something is chosen`() {
+        fun tunnel(mode: AppFilterMode, chosen: Set<String>, required: String) =
+            AppFilter(mode, chosen, setOf(required)).tunnelApps(own) { it in installed + "updater" }
+        val only = AppFilterMode.INCLUDE
+        assertEquals(TunnelApps.Only(setOf("browser", "updater")), tunnel(only, setOf("browser"), "updater"))
+        assertEquals(TunnelApps.Only(setOf("browser")), tunnel(only, setOf("browser"), "gone"))
+        // Nothing chosen still means every app, not just the updater.
+        assertEquals(TunnelApps.AllExcept(setOf(own)), tunnel(only, emptySet(), "updater"))
+        assertEquals(TunnelApps.AllExcept(setOf(own)), tunnel(AppFilterMode.ALL, emptySet(), "updater"))
+    }
+
+    @Test
+    fun `blocking updates requires the updater without showing it as chosen`() {
+        val settings = Settings(appFilterMode = AppFilterMode.INCLUDE, includedApps = setOf("browser"))
+        assertEquals(emptySet<String>(), settings.appFilter().required)
+        val blocking = settings.copy(blockSystemUpdates = true).appFilter()
+        assertEquals(setOf(UpdateBlocklist.UPDATER_PACKAGE), blocking.required)
+        assertEquals(setOf("browser"), blocking.packages)
     }
 
     @Test

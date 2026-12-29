@@ -8,9 +8,9 @@ import kotlinx.coroutines.launch
 
 /**
  * Dispatches the packets read from the TUN:
- * - UDP/53 to an intercepted DNS → NXDOMAIN if the name is [blocked], otherwise answer from the
- *   cache, from the chosen DNS ([primary]) or, when [policy] is in fallback, from the network DNS
- *   ([fallback]); SERVFAIL if nobody answers;
+ * - UDP/53 to an intercepted DNS → NXDOMAIN if the name is [blockable] and [blocking] is on,
+ *   otherwise answer from the cache, from the chosen DNS ([primary]) or, when [policy] is in
+ *   fallback, from the network DNS ([fallback]); SERVFAIL if nobody answers;
  * - TCP to an intercepted DNS → immediate RST;
  * - everything else → dropped.
  * [fallback] returns `null` when fallback is disabled or the network has no DNS.
@@ -23,7 +23,8 @@ class DnsForwarder(
     private val output: (ByteArray) -> Unit,
     private val fallback: () -> DnsResolver? = { null },
     private val policy: FallbackPolicy = FallbackPolicy(),
-    private val blocked: (name: String) -> Boolean = { false },
+    private val blockable: (name: String) -> Boolean = { false },
+    private val blocking: () -> Boolean = { false },
     /** Called for every readable query; used only to log names in debug builds. */
     private val onQuery: ((name: String, blocked: Boolean) -> Unit)? = null
 ) {
@@ -68,10 +69,19 @@ class DnsForwarder(
     private suspend fun answer(packet: Ipv4Packet.Udp) {
         val query = packet.payload
         // Before cache and fallback, so a block applies at once and with any DNS.
-        val response = blockedResponse(query)
-            ?: cache.get(query)?.also { stats.cacheHits.incrementAndGet() }
-            ?: resolveUpstream(query)
-            ?: return
+        val name = DnsMessage.questionName(query)
+        val isBlockable = name != null && blockable(name)
+        val isBlocked = isBlockable && blocking()
+        if (name != null) onQuery?.invoke(name, isBlocked)
+        val answer = if (isBlocked) {
+            stats.blocked.incrementAndGet()
+            DnsMessage.nxdomain(query)
+        } else {
+            cache.get(query)?.also { stats.cacheHits.incrementAndGet() } ?: resolveUpstream(query)
+        }
+        if (answer == null) return
+        // Android must not remember these names, or turning the block on would not apply at once.
+        val response = if (isBlockable) DnsMessage.withoutTtl(answer) else answer
         // The answer comes from the queried address, so the client accepts it.
         output(
             Ipv4.udp(
@@ -82,15 +92,6 @@ class DnsForwarder(
                 payload = response
             )
         )
-    }
-
-    private fun blockedResponse(query: ByteArray): ByteArray? {
-        val name = DnsMessage.questionName(query) ?: return null
-        val isBlocked = blocked(name)
-        onQuery?.invoke(name, isBlocked)
-        if (!isBlocked) return null
-        stats.blocked.incrementAndGet()
-        return DnsMessage.nxdomain(query)
     }
 
     private suspend fun resolveUpstream(query: ByteArray): ByteArray? {

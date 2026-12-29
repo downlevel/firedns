@@ -86,6 +86,12 @@ object DnsMessage {
         null
     }
 
+    /** Copy of [msg] with every TTL at 0, so the client does not cache it; [msg] itself if malformed. */
+    fun withoutTtl(msg: ByteArray): ByteArray {
+        val offsets = ttlOffsets(msg) ?: return msg
+        return msg.copyOf().also { copy -> offsets.forEach { copy.put32(it, 0) } }
+    }
+
     /** Offset right after a name (labels or compression pointer). */
     private fun skipName(msg: ByteArray, start: Int): Int {
         var offset = start

@@ -169,7 +169,8 @@ class DnsVpnService : VpnService() {
             output = ::writeToTun,
             fallback = { if (fallbackEnabled.get()) networkFallback.get() else null },
             policy = policy,
-            blocked = { blockSystemUpdates.get() && UpdateBlocklist.matches(it) },
+            blockable = UpdateBlocklist::matches,
+            blocking = { blockSystemUpdates.get() },
             // Never in release builds: the names tell what the user does.
             onQuery = if (BuildConfig.DEBUG) ::logQuery else null
         ).also { forwarder = it }
@@ -206,7 +207,8 @@ class DnsVpnService : VpnService() {
     }
 
     private fun logQuery(name: String, blocked: Boolean) {
-        Log.d(TAG, if (blocked) "query BLOCKED $name" else "query $name")
+        // Not Log.d: Fire OS hides debug messages by default.
+        Log.i(TAG, if (blocked) "query BLOCKED $name" else "query $name")
     }
 
     private fun establish(publicDns: List<String>, apps: TunnelApps): ParcelFileDescriptor? {

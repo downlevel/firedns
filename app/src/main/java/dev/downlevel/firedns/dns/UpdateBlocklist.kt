@@ -1,10 +1,14 @@
 package dev.downlevel.firedns.dns
 
 /**
- * Domains Fire OS uses to look for and download system updates. Collected from public guides, some of
- * them old, and not confirmed on current Fire OS versions: Amazon has changed them before.
+ * Domains Fire OS uses to look for and download system updates. On Fire OS 7.7.1.8 the update check
+ * was seen using softwareupdates.amazon.com; the others come from public guides, some of them old, and
+ * are not confirmed. Amazon has changed these domains before.
  */
 object UpdateBlocklist {
+    /** Fire OS updater: a system app without an icon, so the user cannot pick it in the app list. */
+    const val UPDATER_PACKAGE = "com.amazon.device.software.ota"
+
     private val domains = setOf(
         "softwareupdates.amazon.com",
         "updates.amazon.com",
