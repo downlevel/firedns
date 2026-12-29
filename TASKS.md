@@ -95,18 +95,20 @@
 - [x] Announce v1.2 in the Reddit thread
 - [ ] Same checks on Fire OS 8 (app list visibility through `<queries>`)
 
-## Block Fire OS updates (experimental, branch `feature/block-fireos-updates`)
+## v1.3 — Block Fire OS updates (experimental)
 - [x] `UpdateBlocklist`, NXDOMAIN in `DnsForwarder` before cache and fallback, toggle in *Settings*, unit tests
 - [x] Verify on device (Fire TV Stick `AFTSS`, Fire OS 7.7.1.8, Cloudflare, *All apps*, 2026-12-29): with the toggle on, *Check for updates* queries `softwareupdates.amazon.com`, gets NXDOMAIN and ends with "Update error"; the home screen, an Appstore page and an Appstore download (VLC) work. The other three domains are blocked but the check did not query them
 - [x] Fix: a listed domain looked up just before turning the toggle on stayed reachable from Android's DNS cache. Answers for the listed domains now have TTL 0
 - [x] Fix: query log of debug builds at info level (Fire OS hides debug messages)
 - [x] With *Only…*, the block adds the Fire OS updater (`com.amazon.device.software.ota`) to the apps in the tunnel; otherwise its queries never reach FireDNS
 - [x] Verify on device (same Stick, 2026-12-29): the block applies right after a lookup, without restarting the VPN; the debug log is visible by default; with *Only…* and one app the VPN covers just that app and the updater, and *Check for updates* fails with `softwareupdates.amazon.com` blocked
-- [ ] Verify on device: streaming with the toggle on
+- [x] Verify on device: streaming with the toggle on (v1.3.0, same Stick)
 - [ ] Verify on device: the download of a real update is blocked (the check stops before it, so the download domains are unconfirmed)
 - [ ] Same checks on Fire OS 8
 - [x] README FAQ, ARCHITECTURE.md, release notes for v1.3.0
-- [ ] Release v1.3.0
+- [x] Release v1.3.0
+- [x] Verify on device: update from v1.2.0 to v1.3.0, block and settings working in the signed build
+- [ ] Announce v1.3 in the Reddit thread
 
 ## Milestone 7 — nice-to-have
 - [ ] Profile latency test with "ms" badges on the cards and the fastest highlighted
