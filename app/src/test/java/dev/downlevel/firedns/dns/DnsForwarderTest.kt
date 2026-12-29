@@ -22,14 +22,21 @@ class DnsForwarderTest {
     private var now = 0L
     private val policy = FallbackPolicy(threshold = 3, retryIntervalMs = 60_000, nowMillis = { now })
 
-    private fun TestScope.forwarder(resolver: DnsResolver, fallback: DnsResolver? = null) = DnsForwarder(
+    private fun TestScope.forwarder(
+        resolver: DnsResolver,
+        fallback: DnsResolver? = null,
+        blockable: (String) -> Boolean = { false },
+        blocking: () -> Boolean = { true }
+    ) = DnsForwarder(
         scope = backgroundScope,
         interceptedAddresses = setOf(virtualDns, publicDns),
         cache = DnsCache(nowMillis = { now }),
         primary = { resolver },
         output = { output += it },
         fallback = { fallback },
-        policy = policy
+        policy = policy,
+        blockable = blockable,
+        blocking = blocking
     )
 
     private val echo = DnsResolver { query ->
@@ -155,6 +162,43 @@ class DnsForwarderTest {
         // Network DNS answers were not cached: d.com asks the chosen DNS again.
         f.send(virtualDns, DnsFixtures.query(6, "d.com"))
         assertEquals(5, calls)
+    }
+
+    @Test
+    fun `blocked name gets nxdomain even if cached`() = runTest(UnconfinedTestDispatcher()) {
+        var blocking = false
+        val f = forwarder(echo, blockable = { it == "updates.example.com" }, blocking = { blocking })
+        f.send(virtualDns, DnsFixtures.query(1, "updates.example.com"))
+        blocking = true
+        f.send(virtualDns, DnsFixtures.query(2, "Updates.example.com"))
+        f.send(virtualDns, DnsFixtures.query(3, "example.com"))
+        assertEquals(listOf(0, DnsMessage.RCODE_NXDOMAIN, 0), output.map(::rcodeOf))
+        assertEquals(2, calls)
+        assertEquals(1L, f.stats.blocked.get())
+    }
+
+    @Test
+    fun `only blockable names lose their ttl, so android does not cache them`() = runTest(UnconfinedTestDispatcher()) {
+        val f = forwarder(echo, blockable = { it == "updates.example.com" }, blocking = { false })
+        f.send(virtualDns, DnsFixtures.query(1, "updates.example.com"))
+        f.send(virtualDns, DnsFixtures.query(2, "updates.example.com")) // from our cache
+        f.send(virtualDns, DnsFixtures.query(3, "example.com"))
+        val ttls = output.map { packet ->
+            val reply = (Ipv4.parse(packet) as Ipv4Packet.Udp).payload
+            reply.u32(DnsMessage.ttlOffsets(reply)!!.single())
+        }
+        assertEquals(listOf(0L, 0L, 60L), ttls)
+        assertEquals(2, calls)
+    }
+
+    @Test
+    fun `blocked name stays blocked during fallback`() = runTest(UnconfinedTestDispatcher()) {
+        repeat(3) { policy.onPrimaryFailure() }
+        val f = forwarder({ throw IOException("down") }, fallback = echo, blockable = { it == "updates.example.com" })
+        f.send(virtualDns, DnsFixtures.query(1, "updates.example.com"))
+        f.send(virtualDns, DnsFixtures.query(2, "example.com"))
+        assertEquals(listOf(DnsMessage.RCODE_NXDOMAIN, 0), output.map(::rcodeOf))
+        assertEquals(1, calls)
     }
 
     @Test

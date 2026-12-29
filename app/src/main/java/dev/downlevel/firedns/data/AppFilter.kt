@@ -14,8 +14,16 @@ enum class AppFilterMode {
     INCLUDE
 }
 
-/** Which apps use FireDNS; [packages] are the apps chosen for [mode] (empty for [AppFilterMode.ALL]). */
-data class AppFilter(val mode: AppFilterMode, val packages: Set<String>) {
+/**
+ * Which apps use FireDNS; [packages] are the apps chosen for [mode] (empty for [AppFilterMode.ALL]).
+ * [required] are system apps a feature needs in the tunnel: added to the chosen ones in
+ * [AppFilterMode.INCLUDE], never shown to the user as their choice.
+ */
+data class AppFilter(
+    val mode: AppFilterMode,
+    val packages: Set<String>,
+    val required: Set<String> = emptySet()
+) {
 
     /** Whether the user wants [packageName] to use FireDNS. */
     fun uses(packageName: String): Boolean = when (mode) {
@@ -34,7 +42,8 @@ data class AppFilter(val mode: AppFilterMode, val packages: Set<String>) {
     fun tunnelApps(ownPackage: String, isInstalled: (String) -> Boolean): TunnelApps {
         val installed = packages.filterTo(mutableSetOf()) { it != ownPackage && isInstalled(it) }
         return when {
-            mode == AppFilterMode.INCLUDE && installed.isNotEmpty() -> TunnelApps.Only(installed)
+            mode == AppFilterMode.INCLUDE && installed.isNotEmpty() ->
+                TunnelApps.Only(installed + required.filter(isInstalled))
             mode == AppFilterMode.EXCLUDE -> TunnelApps.AllExcept(installed + ownPackage)
             else -> TunnelApps.AllExcept(setOf(ownPackage))
         }

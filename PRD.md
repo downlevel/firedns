@@ -70,7 +70,7 @@ Relations: Settings → one active DnsProfile (1:1); custom profiles 0..N.
 - Amazon Appstore publishing (possibly later).
 - DNS-over-TLS and DNS-over-QUIC.
 - Query log/history and statistics.
-- Local blocklists / custom filters.
+- Local blocklists / custom filters (one exception being tested: a fixed list of Fire OS update domains, off by default).
 - A different DNS profile for each app (choosing *which* apps use FireDNS is supported).
 - Running alongside a "real" VPN (Android has a single VPN slot).
 

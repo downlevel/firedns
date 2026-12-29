@@ -23,6 +23,7 @@ import androidx.tv.material3.Icon
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import dev.downlevel.firedns.R
+import dev.downlevel.firedns.data.AppFilterMode
 import dev.downlevel.firedns.data.Settings
 import dev.downlevel.firedns.ui.components.SettingsRow
 import dev.downlevel.firedns.ui.components.SwitchSettingsRow
@@ -36,6 +37,7 @@ fun SettingsScreen(
     chosenApps: Int,
     onAutostartChange: (Boolean) -> Unit,
     onFallbackChange: (Boolean) -> Unit,
+    onBlockSystemUpdatesChange: (Boolean) -> Unit,
     onCheckUpdatesChange: (Boolean) -> Unit,
     onOpenApps: () -> Unit,
     onOpenInfo: () -> Unit,
@@ -74,6 +76,20 @@ fun SettingsScreen(
             ) {
                 Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
             }
+            // With "Only…" the block adds the Fire OS updater to the apps in the tunnel (Settings.appFilter).
+            val updaterAdded = settings.appFilterMode == AppFilterMode.INCLUDE && chosenApps > 0
+            SwitchSettingsRow(
+                title = stringResource(R.string.settings_block_updates),
+                description = stringResource(
+                    if (updaterAdded) {
+                        R.string.settings_block_updates_desc_only
+                    } else {
+                        R.string.settings_block_updates_desc
+                    }
+                ),
+                checked = settings.blockSystemUpdates,
+                onCheckedChange = onBlockSystemUpdatesChange
+            )
             SwitchSettingsRow(
                 title = stringResource(R.string.settings_updates),
                 description = stringResource(R.string.settings_updates_desc),

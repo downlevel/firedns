@@ -22,6 +22,7 @@ import android.system.Os
 import android.system.OsConstants
 import android.system.StructPollfd
 import android.util.Log
+import dev.downlevel.firedns.BuildConfig
 import dev.downlevel.firedns.FireDnsApp
 import dev.downlevel.firedns.MainActivity
 import dev.downlevel.firedns.R
@@ -31,6 +32,7 @@ import dev.downlevel.firedns.dns.DnsCache
 import dev.downlevel.firedns.dns.DnsForwarder
 import dev.downlevel.firedns.dns.FallbackPolicy
 import dev.downlevel.firedns.dns.Ipv4
+import dev.downlevel.firedns.dns.UpdateBlocklist
 import dev.downlevel.firedns.dns.resolver.ChainResolver
 import dev.downlevel.firedns.dns.resolver.DnsResolver
 import dev.downlevel.firedns.dns.resolver.ResolverFactory
@@ -93,6 +95,7 @@ class DnsVpnService : VpnService() {
     private val primary = AtomicReference<DnsResolver>()
     private val networkFallback = AtomicReference<DnsResolver?>()
     private val fallbackEnabled = AtomicBoolean(true)
+    private val blockSystemUpdates = AtomicBoolean(false)
     private val policy = FallbackPolicy(onChange = { refreshStatus() })
 
     @Volatile
@@ -165,7 +168,11 @@ class DnsVpnService : VpnService() {
             primary = { primary.get() },
             output = ::writeToTun,
             fallback = { if (fallbackEnabled.get()) networkFallback.get() else null },
-            policy = policy
+            policy = policy,
+            blockable = UpdateBlocklist::matches,
+            blocking = { blockSystemUpdates.get() },
+            // Never in release builds: the names tell what the user does.
+            onQuery = if (BuildConfig.DEBUG) ::logQuery else null
         ).also { forwarder = it }
 
         serviceScope.launch {
@@ -175,7 +182,13 @@ class DnsVpnService : VpnService() {
             }
         }
         serviceScope.launch {
+            container.settingsRepository.settings.map { it.blockSystemUpdates }.distinctUntilChanged()
+                .collect { blockSystemUpdates.set(it) }
+        }
+        serviceScope.launch {
             var started = false
+            // Read before the first query, so nothing slips through while the VPN starts.
+            blockSystemUpdates.set(container.settingsRepository.settings.first().blockSystemUpdates)
             // Hot profile switch: new resolver, cache cleared, fallback reset.
             container.profileRepository.activeProfile.collect { profile ->
                 primary.set(factory.create(profile))
@@ -191,6 +204,11 @@ class DnsVpnService : VpnService() {
                 refreshStatus()
             }
         }
+    }
+
+    private fun logQuery(name: String, blocked: Boolean) {
+        // Not Log.d: Fire OS hides debug messages by default.
+        Log.i(TAG, if (blocked) "query BLOCKED $name" else "query $name")
     }
 
     private fun establish(publicDns: List<String>, apps: TunnelApps): ParcelFileDescriptor? {
