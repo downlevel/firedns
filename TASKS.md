@@ -108,7 +108,7 @@
 - [x] README FAQ, ARCHITECTURE.md, release notes for v1.3.0
 - [x] Release v1.3.0
 - [x] Verify on device: update from v1.2.0 to v1.3.0, block and settings working in the signed build
-- [ ] Announce v1.3 in the Reddit thread
+- [x] Announce v1.3 in the Reddit thread
 
 ## Milestone 7 — nice-to-have
 - [ ] Profile latency test with "ms" badges on the cards and the fastest highlighted
