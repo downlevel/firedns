@@ -440,6 +440,7 @@
         <div class="card dark-card">
           <h3>Does it run on my device?</h3>
           <p><strong>Yes, on Fire OS 7 or later:</strong> Fire TV Stick 4K Max, 4K, 4K Plus, HD (2024), Fire TV Cube and TVs with Fire TV built in.</p>
+          <p><strong>No, on Fire OS 5 or 6:</strong> this includes the original Fire TV Stick 4K (2018) if it is still on Fire OS 6. Check the version in <strong>Settings → My Fire TV → About → Fire TV OS</strong>.</p>
           <p><strong>No, on Vega OS:</strong> Fire TV Stick 4K Select and Fire TV Stick HD 2nd gen cannot install Android apps.</p>
           <p><strong>Not tested yet:</strong> Google TV and Android TV (Android 9+). If you try it, <a href="https://github.com/downlevel/firedns/issues/2">let us know</a>.</p>
         </div>
@@ -486,6 +487,10 @@ adb install -r firedns.apk</pre>
             <p>Yes, from version 1.2. Open <strong>Settings → Apps using FireDNS</strong> and choose <strong>All except…</strong> or <strong>Only…</strong>, then switch the apps on or off. Apps left out use your network DNS. You cannot give each app a different DNS.</p>
           </details>
           <details>
+            <summary>Can I block Fire OS updates?</summary>
+            <p>Yes, from version 1.3, as an experimental option: <strong>Settings → Block Fire OS updates</strong>. It is off by default, works with any DNS provider and only while FireDNS is on. It also blocks security patches, so turn it off now and then to update. On a Fire TV Stick HD with Fire OS 7.7 it stops the update check. It has not been tested on Fire OS 8 yet, and Amazon can change its update servers at any time, so it is not a guarantee.</p>
+          </details>
+          <details>
             <summary>Does it help with streaming or ISP throttling?</summary>
             <p>It does not touch the video traffic, so it won't improve quality by itself. It can help if your ISP interferes at the DNS level or its DNS sends you to a poor streaming server. It won't help if the ISP slows down the traffic itself.</p>
           </details>
@@ -503,7 +508,7 @@ adb install -r firedns.apk</pre>
           </details>
           <details>
             <summary>Installation fails with "There was a problem parsing the package" or "package damaged or incompatible"</summary>
-            <p>Check <strong>Settings → My Fire TV → About → Fire TV OS</strong>. FireDNS needs Fire OS 7 or later: on 5.x or 6.x, look for a system update. Otherwise the download may be incomplete: delete the file in Downloader and download it again with the full URL.</p>
+            <p>Check <strong>Settings → My Fire TV → About → Fire TV OS</strong>. FireDNS needs Fire OS 7 or later: on 5.x or 6.x, look for a system update, because the app cannot be installed on that version. Otherwise the download may be incomplete: delete the file in Downloader and download it again with the full URL.</p>
           </details>
       </div>
     </div>
