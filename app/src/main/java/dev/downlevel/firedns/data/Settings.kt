@@ -10,6 +10,8 @@ data class Settings(
     val vpnDesiredOn: Boolean = false,
     val autostartOnBoot: Boolean = true,
     val fallbackEnabled: Boolean = true,
+    /** Blocks the domains Fire OS uses for system updates (see dns/UpdateBlocklist), with any profile. */
+    val blockSystemUpdates: Boolean = false,
     val onboardingDone: Boolean = false,
     /** Daily check of the latest GitHub release (see update/UpdateChecker). */
     val checkUpdates: Boolean = true,

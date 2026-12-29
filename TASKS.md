@@ -95,6 +95,12 @@
 - [x] Announce v1.2 in the Reddit thread
 - [ ] Same checks on Fire OS 8 (app list visibility through `<queries>`)
 
+## Block Fire OS updates (experimental, branch `feature/block-fireos-updates`)
+- [x] `UpdateBlocklist`, NXDOMAIN in `DnsForwarder` before cache and fallback, toggle in *Settings*, unit tests
+- [ ] Verify on device: with the toggle off, which domains *Check for updates* queries (debug build, `adb logcat -s FireDNS`); correct the list
+- [ ] Verify on device: with the toggle on, *Check for updates* fails, while the home screen, Appstore downloads and streaming still work
+- [ ] If it works: README FAQ, ARCHITECTURE.md, release notes. If not: drop the branch and record why in FEEDBACK.md
+
 ## Milestone 7 — nice-to-have
 - [ ] Profile latency test with "ms" badges on the cards and the fastest highlighted
 - [ ] Quick toggle/tile (check what Fire OS allows first)

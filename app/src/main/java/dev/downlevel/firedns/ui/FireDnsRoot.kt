@@ -239,6 +239,7 @@ private fun SettingsRoute(container: AppContainer, onOpenApps: () -> Unit, onOpe
         chosenApps = remember(filter) { filter.packages.count(container.installedApps::isInstalled) },
         onAutostartChange = { container.appScope.launch { repository.setAutostartOnBoot(it) } },
         onFallbackChange = { container.appScope.launch { repository.setFallbackEnabled(it) } },
+        onBlockSystemUpdatesChange = { container.appScope.launch { repository.setBlockSystemUpdates(it) } },
         onCheckUpdatesChange = { enabled ->
             container.appScope.launch {
                 repository.setCheckUpdates(enabled)

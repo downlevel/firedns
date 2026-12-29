@@ -22,14 +22,19 @@ class DnsForwarderTest {
     private var now = 0L
     private val policy = FallbackPolicy(threshold = 3, retryIntervalMs = 60_000, nowMillis = { now })
 
-    private fun TestScope.forwarder(resolver: DnsResolver, fallback: DnsResolver? = null) = DnsForwarder(
+    private fun TestScope.forwarder(
+        resolver: DnsResolver,
+        fallback: DnsResolver? = null,
+        blocked: (String) -> Boolean = { false }
+    ) = DnsForwarder(
         scope = backgroundScope,
         interceptedAddresses = setOf(virtualDns, publicDns),
         cache = DnsCache(nowMillis = { now }),
         primary = { resolver },
         output = { output += it },
         fallback = { fallback },
-        policy = policy
+        policy = policy,
+        blocked = blocked
     )
 
     private val echo = DnsResolver { query ->
@@ -155,6 +160,29 @@ class DnsForwarderTest {
         // Network DNS answers were not cached: d.com asks the chosen DNS again.
         f.send(virtualDns, DnsFixtures.query(6, "d.com"))
         assertEquals(5, calls)
+    }
+
+    @Test
+    fun `blocked name gets nxdomain even if cached`() = runTest(UnconfinedTestDispatcher()) {
+        var blocking = false
+        val f = forwarder(echo, blocked = { blocking && it == "updates.example.com" })
+        f.send(virtualDns, DnsFixtures.query(1, "updates.example.com"))
+        blocking = true
+        f.send(virtualDns, DnsFixtures.query(2, "Updates.example.com"))
+        f.send(virtualDns, DnsFixtures.query(3, "example.com"))
+        assertEquals(listOf(0, DnsMessage.RCODE_NXDOMAIN, 0), output.map(::rcodeOf))
+        assertEquals(2, calls)
+        assertEquals(1L, f.stats.blocked.get())
+    }
+
+    @Test
+    fun `blocked name stays blocked during fallback`() = runTest(UnconfinedTestDispatcher()) {
+        repeat(3) { policy.onPrimaryFailure() }
+        val f = forwarder({ throw IOException("down") }, fallback = echo, blocked = { it == "updates.example.com" })
+        f.send(virtualDns, DnsFixtures.query(1, "updates.example.com"))
+        f.send(virtualDns, DnsFixtures.query(2, "example.com"))
+        assertEquals(listOf(DnsMessage.RCODE_NXDOMAIN, 0), output.map(::rcodeOf))
+        assertEquals(1, calls)
     }
 
     @Test

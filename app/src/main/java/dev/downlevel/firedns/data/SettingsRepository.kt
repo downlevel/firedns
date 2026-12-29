@@ -13,6 +13,8 @@ class SettingsRepository(private val store: DataStore<Settings>) {
 
     suspend fun setFallbackEnabled(enabled: Boolean) = update { it.copy(fallbackEnabled = enabled) }
 
+    suspend fun setBlockSystemUpdates(enabled: Boolean) = update { it.copy(blockSystemUpdates = enabled) }
+
     suspend fun setOnboardingDone() = update { it.copy(onboardingDone = true) }
 
     suspend fun setCheckUpdates(enabled: Boolean) = update { it.copy(checkUpdates = enabled) }

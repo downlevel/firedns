@@ -5,6 +5,7 @@ import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -21,6 +22,7 @@ class SettingsSerializerTest {
         val settings = Settings(
             activeProfileId = "c1",
             vpnDesiredOn = true,
+            blockSystemUpdates = true,
             onboardingDone = true,
             appFilterMode = AppFilterMode.EXCLUDE,
             excludedApps = setOf("com.example.player"),
@@ -43,6 +45,8 @@ class SettingsSerializerTest {
         assertEquals(0, settings.lastSeenVersionCode)
         assertEquals(0, settings.notifiedUpdateVersionCode)
         assertTrue(settings.customProfiles.isEmpty())
+        // Settings saved before the update blocking existed: off.
+        assertFalse(settings.blockSystemUpdates)
         // Settings saved before the per-app choice existed: every app uses FireDNS.
         assertEquals(AppFilter(AppFilterMode.ALL, emptySet()), settings.appFilter())
     }

@@ -105,6 +105,7 @@ private fun SettingsPreview() = Frame {
         chosenApps = 0,
         onAutostartChange = {},
         onFallbackChange = {},
+        onBlockSystemUpdatesChange = {},
         onCheckUpdatesChange = {},
         onOpenApps = {},
         onOpenInfo = {}

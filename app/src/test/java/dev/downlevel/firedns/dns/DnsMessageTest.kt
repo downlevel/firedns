@@ -29,6 +29,13 @@ class DnsMessageTest {
     }
 
     @Test
+    fun `question name is lowercase and dotted`() {
+        assertEquals("www.example.com", DnsMessage.questionName(DnsFixtures.query(1, "WWW.Example.com")))
+        assertNull(DnsMessage.questionName(ByteArray(5)))
+        assertNull(DnsMessage.questionName(DnsFixtures.query(1, "example.com").copyOf(16)))
+    }
+
+    @Test
     fun `ttl offsets, opt excluded`() {
         val query = DnsFixtures.query(1, "example.com")
         val response = DnsFixtures.response(query, ttl = 300, withOpt = true)

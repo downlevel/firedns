@@ -29,15 +29,39 @@ object DnsMessage {
         null
     }
 
+    /** Queried name, lowercase and dotted; `null` unless the query has exactly one readable question. */
+    fun questionName(msg: ByteArray): String? = try {
+        if (msg.size < HEADER_SIZE || msg.u16(4) != 1) {
+            null
+        } else {
+            val labels = ArrayList<String>()
+            var offset = HEADER_SIZE
+            while (msg.u8(offset) != 0) {
+                val len = msg.u8(offset)
+                if (len and 0xC0 != 0) throw IndexOutOfBoundsException("invalid label")
+                labels += String(msg, offset + 1, len, Charsets.ISO_8859_1).lowercase()
+                offset += 1 + len
+            }
+            labels.joinToString(".")
+        }
+    } catch (_: IndexOutOfBoundsException) {
+        null
+    }
+
     /** SERVFAIL response to [query] (same ID and question), `null` if the query is unreadable. */
-    fun servfail(query: ByteArray): ByteArray? = try {
+    fun servfail(query: ByteArray): ByteArray? = emptyResponse(query, RCODE_SERVFAIL)
+
+    /** "This name does not exist" response to [query], `null` if the query is unreadable. */
+    fun nxdomain(query: ByteArray): ByteArray? = emptyResponse(query, RCODE_NXDOMAIN)
+
+    private fun emptyResponse(query: ByteArray, rcode: Int): ByteArray? = try {
         if (query.size < HEADER_SIZE || query.u16(4) != 1) {
             null
         } else {
             val end = skipName(query, HEADER_SIZE) + 4
             query.copyOf(end).also {
                 it[2] = (0x80 or (query.u8(2) and 0x79)).toByte() // QR=1, opcode and RD preserved
-                it[3] = (0x80 or RCODE_SERVFAIL).toByte() // RA=1
+                it[3] = (0x80 or rcode).toByte() // RA=1
                 for (offset in 6 until HEADER_SIZE) it[offset] = 0 // AN/NS/AR = 0
             }
         }

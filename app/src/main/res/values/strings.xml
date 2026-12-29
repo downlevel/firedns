@@ -73,6 +73,9 @@
     <string name="apps_hint_include_empty">Turn on at least one app. Until then, all apps use FireDNS.</string>
     <string name="apps_section_user">Your apps</string>
     <string name="apps_section_system">Preinstalled apps</string>
+    <string name="settings_block_updates">Block Fire OS updates (experimental)</string>
+    <string name="settings_block_updates_desc">Works with any DNS, only while FireDNS is on. Also blocks security updates.</string>
+    <string name="settings_block_updates_desc_only">No effect while FireDNS is set to \"Only…\" some apps. Choose \"All apps\" or \"All except…\".</string>
     <string name="settings_updates">Check for updates</string>
     <string name="settings_updates_desc">Once a day, check whether a new version is available. Nothing about you is sent.</string>
     <string name="settings_info">About</string>

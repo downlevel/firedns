@@ -8,8 +8,9 @@ import kotlinx.coroutines.launch
 
 /**
  * Dispatches the packets read from the TUN:
- * - UDP/53 to an intercepted DNS → answer from the cache, from the chosen DNS ([primary]) or,
- *   when [policy] is in fallback, from the network DNS ([fallback]); SERVFAIL if nobody answers;
+ * - UDP/53 to an intercepted DNS → NXDOMAIN if the name is [blocked], otherwise answer from the
+ *   cache, from the chosen DNS ([primary]) or, when [policy] is in fallback, from the network DNS
+ *   ([fallback]); SERVFAIL if nobody answers;
  * - TCP to an intercepted DNS → immediate RST;
  * - everything else → dropped.
  * [fallback] returns `null` when fallback is disabled or the network has no DNS.
@@ -21,11 +22,15 @@ class DnsForwarder(
     private val primary: () -> DnsResolver,
     private val output: (ByteArray) -> Unit,
     private val fallback: () -> DnsResolver? = { null },
-    private val policy: FallbackPolicy = FallbackPolicy()
+    private val policy: FallbackPolicy = FallbackPolicy(),
+    private val blocked: (name: String) -> Boolean = { false },
+    /** Called for every readable query; used only to log names in debug builds. */
+    private val onQuery: ((name: String, blocked: Boolean) -> Unit)? = null
 ) {
     class Stats {
         val queries = AtomicLong()
         val cacheHits = AtomicLong()
+        val blocked = AtomicLong()
         val fallbackAnswers = AtomicLong()
         val failures = AtomicLong()
         val resets = AtomicLong()
@@ -62,7 +67,9 @@ class DnsForwarder(
 
     private suspend fun answer(packet: Ipv4Packet.Udp) {
         val query = packet.payload
-        val response = cache.get(query)?.also { stats.cacheHits.incrementAndGet() }
+        // Before cache and fallback, so a block applies at once and with any DNS.
+        val response = blockedResponse(query)
+            ?: cache.get(query)?.also { stats.cacheHits.incrementAndGet() }
             ?: resolveUpstream(query)
             ?: return
         // The answer comes from the queried address, so the client accepts it.
@@ -75,6 +82,15 @@ class DnsForwarder(
                 payload = response
             )
         )
+    }
+
+    private fun blockedResponse(query: ByteArray): ByteArray? {
+        val name = DnsMessage.questionName(query) ?: return null
+        val isBlocked = blocked(name)
+        onQuery?.invoke(name, isBlocked)
+        if (!isBlocked) return null
+        stats.blocked.incrementAndGet()
+        return DnsMessage.nxdomain(query)
     }
 
     private suspend fun resolveUpstream(query: ByteArray): ByteArray? {
