@@ -101,7 +101,7 @@
 - [x] Fix: a listed domain looked up just before turning the toggle on stayed reachable from Android's DNS cache. Answers for the listed domains now have TTL 0
 - [x] Fix: query log of debug builds at info level (Fire OS hides debug messages)
 - [x] With *Only…*, the block adds the Fire OS updater (`com.amazon.device.software.ota`) to the apps in the tunnel; otherwise its queries never reach FireDNS
-- [ ] Verify on device: the two fixes above, and the block with *Only…* (is the updater package enough?) (unit tests only so far)
+- [x] Verify on device (same Stick, 2026-12-29): the block applies right after a lookup, without restarting the VPN; the debug log is visible by default; with *Only…* and one app the VPN covers just that app and the updater, and *Check for updates* fails with `softwareupdates.amazon.com` blocked
 - [ ] Verify on device: streaming with the toggle on
 - [ ] Verify on device: the download of a real update is blocked (the check stops before it, so the download domains are unconfirmed)
 - [ ] Same checks on Fire OS 8
